@@ -177,6 +177,16 @@ export default function ProductPage() {
             {getName(product)}
           </Typography>
 
+          {getDescription(product) && (
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{ mt: 1.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}
+            >
+              {getDescription(product)}
+            </Typography>
+          )}
+
           <Chip
             label={product.stockQuantity > 0 ? t('product.inStock') : t('product.outOfStock')}
             color={product.stockQuantity > 0 ? 'success' : 'error'}
@@ -242,12 +252,6 @@ export default function ProductPage() {
               </Box>
             )}
           </Box>
-
-          {getDescription(product) && (
-            <Typography variant="body1" color="text.secondary" sx={{ mt: 2 }}>
-              {getDescription(product)}
-            </Typography>
-          )}
 
           <Button
             variant={cartQty > 0 ? 'outlined' : 'contained'}

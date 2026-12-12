@@ -24,7 +24,8 @@ const hotPulse = keyframes`
 
 export default function ProductCard({ product }: Props) {
   const { t } = useTranslation();
-  const { getName } = useLocalized();
+  const { getName, getDescription } = useLocalized();
+  const description = getDescription(product);
   const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
@@ -124,9 +125,35 @@ export default function ProductCard({ product }: Props) {
       </CardMedia>
 
       <CardContent sx={{ flexGrow: 1, pb: 1 }}>
-        <Typography variant="subtitle1" noWrap sx={{ fontWeight: 600 }}>
+        <Typography
+          variant="subtitle1"
+          sx={{
+            fontWeight: 600,
+            lineHeight: 1.35,
+            whiteSpace: 'normal',
+            wordBreak: 'break-word',
+            overflowWrap: 'anywhere',
+          }}
+        >
           {getName(product)}
         </Typography>
+        {description && (
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              mt: 0.5,
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              lineHeight: 1.35,
+              minHeight: '2.7em',
+            }}
+          >
+            {description}
+          </Typography>
+        )}
         <Box
           sx={{
             display: 'flex',

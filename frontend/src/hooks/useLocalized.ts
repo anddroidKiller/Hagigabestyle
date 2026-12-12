@@ -7,8 +7,12 @@ export function useLocalized() {
   const getName = (item: { nameHe: string; nameEn: string }) =>
     isHebrew ? item.nameHe : item.nameEn;
 
-  const getDescription = (item: { descriptionHe?: string; descriptionEn?: string }) =>
-    isHebrew ? item.descriptionHe : item.descriptionEn;
+  const getDescription = (item: { descriptionHe?: string; descriptionEn?: string }) => {
+    const he = item.descriptionHe?.trim();
+    const en = item.descriptionEn?.trim();
+    if (isHebrew) return he || en || '';
+    return en || he || '';
+  };
 
   const getCategoryName = (item: { categoryNameHe: string; categoryNameEn: string }) =>
     isHebrew ? item.categoryNameHe : item.categoryNameEn;
