@@ -17,6 +17,7 @@ public class AdminController : ControllerBase
     private readonly OrderService _orderService;
     private readonly PdfService _pdfService;
     private readonly SiteSettingsService _siteSettingsService;
+    private readonly PromotionPopupService _promotionPopupService;
     private readonly IWebHostEnvironment _env;
 
     public AdminController(
@@ -27,6 +28,7 @@ public class AdminController : ControllerBase
         OrderService orderService,
         PdfService pdfService,
         SiteSettingsService siteSettingsService,
+        PromotionPopupService promotionPopupService,
         IWebHostEnvironment env)
     {
         _authService = authService;
@@ -36,6 +38,7 @@ public class AdminController : ControllerBase
         _orderService = orderService;
         _pdfService = pdfService;
         _siteSettingsService = siteSettingsService;
+        _promotionPopupService = promotionPopupService;
         _env = env;
     }
 
@@ -275,5 +278,34 @@ public class AdminController : ControllerBase
     public async Task<ActionResult<SiteSettingsDto>> SetMaintenance([FromBody] UpdateMaintenanceDto dto)
     {
         return await _siteSettingsService.SetMaintenanceAsync(dto.IsMaintenanceMode);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("promotion-popup")]
+    public async Task<ActionResult<PromotionPopupDto>> GetPromotionPopup()
+    {
+        return await _promotionPopupService.GetAsync();
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPut("promotion-popup")]
+    public async Task<ActionResult<PromotionPopupDto>> UpdatePromotionPopup([FromBody] UpdatePromotionPopupDto dto)
+    {
+        return await _promotionPopupService.UpdateAsync(dto);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("newsletter-subscribers")]
+    public async Task<ActionResult<List<NewsletterSubscriberDto>>> GetNewsletterSubscribers()
+    {
+        return await _promotionPopupService.ListSubscribersAsync();
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("promotion-coupons")]
+    public async Task<ActionResult<List<PromotionCouponDto>>> GetPromotionCoupons(
+        [FromServices] CouponService couponService)
+    {
+        return await couponService.ListCouponsAsync();
     }
 }

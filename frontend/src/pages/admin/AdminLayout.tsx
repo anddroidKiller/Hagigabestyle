@@ -16,6 +16,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import BuildCircleIcon from '@mui/icons-material/BuildCircle';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import CampaignIcon from '@mui/icons-material/Campaign';
 import { useAuthStore } from '../../store/authStore';
 import { useSiteSettingsStore } from '../../store/siteSettingsStore';
 import { adminApi } from '../../services/api';
@@ -74,6 +75,7 @@ export default function AdminLayout() {
     { label: t('admin.manageInventory'), path: '/admin/inventory', icon: <Inventory2Icon /> },
     { label: t('admin.managePackages'), path: '/admin/packages', icon: <CardGiftcardIcon /> },
     { label: t('admin.manageOrders'), path: '/admin/orders', icon: <ShoppingBagIcon /> },
+    { label: t('admin.managePromotion'), path: '/admin/promotion', icon: <CampaignIcon /> },
   ];
 
   const drawerContent = (

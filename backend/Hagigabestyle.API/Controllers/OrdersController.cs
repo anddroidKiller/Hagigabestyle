@@ -24,7 +24,16 @@ public class OrdersController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<CreateOrderResultDto>> Create([FromBody] CreateOrderDto dto)
     {
-        var result = await _orderService.CreateAsync(dto);
+        CreateOrderResultDto result;
+        try
+        {
+            result = await _orderService.CreateAsync(dto);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+
         result.PaymentUrl = _tranzilaService.GeneratePaymentUrl(result.OrderId, result.TotalAmount, dto.CustomerEmail);
 
         // Send email in background with its own DI scope

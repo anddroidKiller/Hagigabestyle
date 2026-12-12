@@ -86,6 +86,8 @@ builder.Services.AddSingleton<TranzilaService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<PdfService>();
 builder.Services.AddScoped<SiteSettingsService>();
+builder.Services.AddScoped<CouponService>();
+builder.Services.AddScoped<PromotionPopupService>();
 
 // Controllers + JSON
 builder.Services.AddControllers()

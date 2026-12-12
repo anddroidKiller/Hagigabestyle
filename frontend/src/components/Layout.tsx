@@ -14,6 +14,7 @@ import { useCartStore } from '../store/cartStore';
 import { useAuthStore } from '../store/authStore';
 import { useSiteSettingsStore } from '../store/siteSettingsStore';
 import ContactFabs from './ContactFabs';
+import PromotionPopup from './PromotionPopup';
 
 export default function Layout() {
   const { t, i18n } = useTranslation();
@@ -168,6 +169,7 @@ export default function Layout() {
       </Box>
 
       <ContactFabs />
+      <PromotionPopup />
 
       {/* Mobile Sticky Cart Bar */}
       {isMobile && totalItems > 0 && (

@@ -9,6 +9,9 @@ public class Order
     public string? ShippingAddress { get; set; }
     public string? City { get; set; }
     public ShippingMethod ShippingMethod { get; set; } = ShippingMethod.Delivery;
+    public decimal SubtotalAmount { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public string? CouponCode { get; set; }
     public decimal TotalAmount { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public string? TranzilaTransactionId { get; set; }

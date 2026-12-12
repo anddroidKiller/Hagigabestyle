@@ -11,6 +11,9 @@ public class OrderDto
     public string? ShippingAddress { get; set; }
     public string? City { get; set; }
     public string ShippingMethod { get; set; } = "Delivery";
+    public decimal SubtotalAmount { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public string? CouponCode { get; set; }
     public decimal TotalAmount { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? Notes { get; set; }
@@ -37,6 +40,7 @@ public class CreateOrderDto
     public string? City { get; set; }
     public ShippingMethod ShippingMethod { get; set; } = ShippingMethod.Delivery;
     public string? Notes { get; set; }
+    public string? CouponCode { get; set; }
     public List<CreateOrderItemDto> Items { get; set; } = new();
 }
 

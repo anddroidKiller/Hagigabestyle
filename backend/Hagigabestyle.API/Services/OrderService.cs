@@ -8,12 +8,17 @@ namespace Hagigabestyle.API.Services;
 public class OrderService
 {
     private readonly AppDbContext _db;
+    private readonly CouponService _couponService;
 
-    public OrderService(AppDbContext db) => _db = db;
+    public OrderService(AppDbContext db, CouponService couponService)
+    {
+        _db = db;
+        _couponService = couponService;
+    }
 
     public async Task<CreateOrderResultDto> CreateAsync(CreateOrderDto dto)
     {
-        decimal totalAmount = 0;
+        decimal subtotalAmount = 0;
         var orderItems = new List<OrderItem>();
 
         foreach (var item in dto.Items)
@@ -33,7 +38,7 @@ public class OrderService
                 unitPrice = package.Price;
             }
 
-            totalAmount += unitPrice * item.Quantity;
+            subtotalAmount += unitPrice * item.Quantity;
             orderItems.Add(new OrderItem
             {
                 ProductId = item.ProductId,
@@ -42,6 +47,23 @@ public class OrderService
                 UnitPrice = unitPrice
             });
         }
+
+        decimal discountAmount = 0;
+        string? couponCode = null;
+        PromotionCoupon? couponToMark = null;
+
+        if (!string.IsNullOrWhiteSpace(dto.CouponCode))
+        {
+            var resolved = await _couponService.ResolveForOrderAsync(
+                dto.CouponCode,
+                subtotalAmount,
+                dto.CustomerEmail);
+            discountAmount = resolved.DiscountAmount;
+            couponCode = resolved.NormalizedCode;
+            couponToMark = resolved.Coupon;
+        }
+
+        var totalAmount = subtotalAmount - discountAmount;
 
         var order = new Order
         {
@@ -52,13 +74,25 @@ public class OrderService
             City = dto.ShippingMethod == ShippingMethod.Pickup ? null : dto.City,
             ShippingMethod = dto.ShippingMethod,
             Notes = dto.Notes,
+            SubtotalAmount = subtotalAmount,
+            DiscountAmount = discountAmount,
+            CouponCode = couponCode,
             TotalAmount = totalAmount,
             Status = OrderStatus.Pending,
             OrderItems = orderItems
         };
 
+        await using var tx = await _db.Database.BeginTransactionAsync();
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();
+
+        if (couponToMark != null)
+        {
+            _couponService.MarkUsed(couponToMark, order.Id);
+            await _db.SaveChangesAsync();
+        }
+
+        await tx.CommitAsync();
 
         return new CreateOrderResultDto
         {
@@ -133,7 +167,8 @@ public class OrderService
 
         _db.OrderItems.RemoveRange(order.OrderItems);
         order.OrderItems = newItems;
-        order.TotalAmount = totalAmount;
+        order.SubtotalAmount = totalAmount;
+        order.TotalAmount = totalAmount - order.DiscountAmount;
         order.ShippingMethod = dto.ShippingMethod;
         order.ShippingAddress = dto.ShippingMethod == ShippingMethod.Pickup ? null : dto.ShippingAddress;
         order.City = dto.ShippingMethod == ShippingMethod.Pickup ? null : dto.City;
@@ -224,6 +259,9 @@ public class OrderService
         ShippingAddress = o.ShippingAddress,
         City = o.City,
         ShippingMethod = o.ShippingMethod.ToString(),
+        SubtotalAmount = o.SubtotalAmount,
+        DiscountAmount = o.DiscountAmount,
+        CouponCode = o.CouponCode,
         TotalAmount = o.TotalAmount,
         Status = o.Status.ToString(),
         Notes = o.Notes,

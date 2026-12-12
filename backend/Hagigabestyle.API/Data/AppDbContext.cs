@@ -16,6 +16,9 @@ public class AppDbContext : DbContext
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
     public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
+    public DbSet<PromotionPopupSettings> PromotionPopupSettings => Set<PromotionPopupSettings>();
+    public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
+    public DbSet<PromotionCoupon> PromotionCoupons => Set<PromotionCoupon>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -65,7 +68,10 @@ public class AppDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.Property(e => e.CustomerName).IsRequired().HasMaxLength(200);
             entity.Property(e => e.CustomerPhone).IsRequired().HasMaxLength(20);
+            entity.Property(e => e.SubtotalAmount).HasPrecision(10, 2);
+            entity.Property(e => e.DiscountAmount).HasPrecision(10, 2);
             entity.Property(e => e.TotalAmount).HasPrecision(10, 2);
+            entity.Property(e => e.CouponCode).HasMaxLength(32);
             entity.Property(e => e.Status).HasConversion<string>().HasMaxLength(20);
             entity.Property(e => e.ShippingMethod).HasConversion<string>().HasMaxLength(20);
         });
@@ -98,6 +104,39 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<PromotionPopupSettings>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.TitleHe).HasMaxLength(300);
+            entity.Property(e => e.TitleEn).HasMaxLength(300);
+        });
+
+        modelBuilder.Entity<NewsletterSubscriber>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Email).IsRequired().HasMaxLength(320);
+            entity.Property(e => e.Name).HasMaxLength(200);
+            entity.Property(e => e.Phone).HasMaxLength(30);
+            entity.HasIndex(e => e.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<PromotionCoupon>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Code).IsRequired().HasMaxLength(32);
+            entity.Property(e => e.Email).IsRequired().HasMaxLength(320);
+            entity.HasIndex(e => e.Code).IsUnique();
+            entity.HasOne(e => e.NewsletterSubscriber)
+                .WithMany()
+                .HasForeignKey(e => e.NewsletterSubscriberId)
+                .OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(e => e.Order)
+                .WithMany()
+                .HasForeignKey(e => e.OrderId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<OrderStatusHistory>(entity =>

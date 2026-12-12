@@ -116,6 +116,7 @@ export interface CreateOrderDto {
   city?: string;
   shippingMethod: ShippingMethod;
   notes?: string;
+  couponCode?: string;
   items: { productId?: number; packageId?: number; quantity: number }[];
 }
 
@@ -191,6 +192,80 @@ export const siteSettingsApi = {
   getStatus: () => api.get<SiteSettingsDto>('/site-settings/status').then(r => r.data),
 };
 
+export interface PromotionPopupDto {
+  isEnabled: boolean;
+  titleHe: string;
+  titleEn: string;
+  bodyHe: string;
+  bodyEn: string;
+  imageUrl?: string;
+  whatsAppGroupUrl?: string;
+  showNewsletterSignup: boolean;
+  couponDiscountPercent: number;
+  updatedAt: string;
+}
+
+export interface UpdatePromotionPopupDto {
+  isEnabled: boolean;
+  titleHe: string;
+  titleEn: string;
+  bodyHe: string;
+  bodyEn: string;
+  imageUrl?: string;
+  whatsAppGroupUrl?: string;
+  showNewsletterSignup: boolean;
+  couponDiscountPercent: number;
+}
+
+export interface NewsletterSubscribeDto {
+  email: string;
+  name: string;
+  phone: string;
+}
+
+export interface PromotionCouponDto {
+  id: number;
+  code: string;
+  email: string;
+  discountPercent: number;
+  createdAt: string;
+  usedAt?: string;
+  orderId?: number;
+}
+
+export interface ValidateCouponDto {
+  code: string;
+  subtotal: number;
+  customerEmail?: string;
+}
+
+export interface ValidateCouponResult {
+  valid: boolean;
+  message?: string;
+  discountPercent: number;
+  discountAmount: number;
+  totalAfterDiscount: number;
+}
+
+export interface NewsletterSubscriberDto {
+  id: number;
+  email: string;
+  name?: string;
+  phone?: string;
+  createdAt: string;
+}
+
+export const promotionPopupApi = {
+  get: () => api.get<PromotionPopupDto>('/promotion-popup').then((r) => r.data),
+  subscribe: (dto: NewsletterSubscribeDto) =>
+    api.post<NewsletterSubscriberDto>('/promotion-popup/subscribe', dto).then((r) => r.data),
+};
+
+export const couponsApi = {
+  validate: (dto: ValidateCouponDto) =>
+    api.post<ValidateCouponResult>('/coupons/validate', dto).then((r) => r.data),
+};
+
 // Admin API
 export const adminApi = {
   login: (username: string, password: string) =>
@@ -237,6 +312,14 @@ export const adminApi = {
   getSiteSettings: () => api.get<SiteSettingsDto>('/admin/site-settings').then(r => r.data),
   setMaintenance: (isMaintenanceMode: boolean) =>
     api.put<SiteSettingsDto>('/admin/site-settings/maintenance', { isMaintenanceMode }).then(r => r.data),
+
+  getPromotionPopup: () => api.get<PromotionPopupDto>('/admin/promotion-popup').then((r) => r.data),
+  updatePromotionPopup: (dto: UpdatePromotionPopupDto) =>
+    api.put<PromotionPopupDto>('/admin/promotion-popup', dto).then((r) => r.data),
+  getNewsletterSubscribers: () =>
+    api.get<NewsletterSubscriberDto[]>('/admin/newsletter-subscribers').then((r) => r.data),
+  getPromotionCoupons: () =>
+    api.get<PromotionCouponDto[]>('/admin/promotion-coupons').then((r) => r.data),
 };
 
 export default api;

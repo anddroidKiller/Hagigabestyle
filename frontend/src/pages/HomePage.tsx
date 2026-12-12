@@ -71,32 +71,14 @@ export default function HomePage() {
       </Box>
 
       <Container maxWidth="lg" sx={{ py: 6 }}>
-        {/* All Categories — horizontally scrollable */}
+        {/* All Categories — wrap to additional rows when needed */}
         <Box sx={{ mb: 8 }}>
           <Box
             sx={{
               display: 'flex',
+              flexWrap: 'wrap',
               gap: { xs: 3, sm: 4 },
-              justifyContent: 'safe center',
-              overflowX: 'auto',
-              overflowY: 'hidden',
-              scrollSnapType: 'x proximity',
-              pb: 1.5,
-              mx: { xs: -2, sm: 0 },
-              px: { xs: 2, sm: 0 },
-              '&::-webkit-scrollbar': { height: 8 },
-              '&::-webkit-scrollbar-thumb': {
-                bgcolor: 'primary.light',
-                borderRadius: 4,
-                '&:hover': { bgcolor: 'primary.main' },
-              },
-              '&::-webkit-scrollbar-track': {
-                bgcolor: 'rgba(0,0,0,0.05)',
-                borderRadius: 4,
-              },
-              scrollbarWidth: 'thin',
-              scrollbarColor: (theme) =>
-                `${theme.palette.primary.light} rgba(0,0,0,0.05)`,
+              justifyContent: 'center',
             }}
           >
             {categories.map((cat) => (
@@ -105,11 +87,9 @@ export default function HomePage() {
                 component={Link}
                 to={`/category/${cat.id}`}
                 sx={{
-                  flexShrink: 0,
                   width: { xs: 150, sm: 180, md: 200 },
                   textDecoration: 'none',
                   textAlign: 'center',
-                  scrollSnapAlign: 'start',
                 }}
               >
                 <CardMedia

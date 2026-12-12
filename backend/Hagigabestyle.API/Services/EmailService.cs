@@ -15,6 +15,81 @@ public class EmailService
         _logger = logger;
     }
 
+    public async Task SendPromotionCouponAsync(string customerName, string toEmail, string couponCode, int discountPercent)
+    {
+        _logger.LogInformation("[EMAIL] Sending promotion coupon {Code} to {Email}", couponCode, toEmail);
+
+        if (string.IsNullOrWhiteSpace(toEmail))
+            return;
+
+        var host = _config["Email:SmtpHost"] ?? "smtp.zoho.com";
+        var portStr = _config["Email:SmtpPort"] ?? "587";
+        var user = _config["Email:SmtpUser"];
+        var pass = _config["Email:SmtpPassword"];
+        var fromEmail = _config["Email:FromEmail"] ?? "noreply@hagigabestyle.co.il";
+        var fromName = _config["Email:FromName"] ?? "חגיגה בסטייל";
+
+        if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
+        {
+            _logger.LogError("[EMAIL] SMTP credentials not configured — coupon email skipped");
+            return;
+        }
+
+        try
+        {
+            var port = int.Parse(portStr);
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(fromName, fromEmail));
+            message.To.Add(MailboxAddress.Parse(toEmail));
+            message.Subject = $"חגיגה בסטייל – קופון הנחה {discountPercent}%";
+
+            var html = $"""
+            <!DOCTYPE html>
+            <html dir="rtl" lang="he">
+            <head><meta charset="UTF-8"></head>
+            <body style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;direction:rtl;">
+                <div style="max-width:560px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+                    <div style="background:linear-gradient(135deg,#c9a54e,#a17d3f);padding:28px;text-align:center;color:#fff;">
+                        <h1 style="margin:0;font-size:26px;">חגיגה בסטייל</h1>
+                        <p style="margin:8px 0 0;opacity:0.95;">תודה שנרשמת לרשימת התפוצה</p>
+                    </div>
+                    <div style="padding:28px;direction:rtl;text-align:right;">
+                        <p style="font-size:17px;color:#333;">שלום {customerName},</p>
+                        <p style="color:#666;">הנה קופון ההנחה שלך לרכישה באתר (שימוש חד־פעמי):</p>
+                        <div style="margin:24px 0;padding:20px;background:#f9f7f2;border-radius:10px;text-align:center;border:2px dashed #c9a54e;">
+                            <p style="margin:0 0 8px;color:#888;font-size:14px;">קוד קופון</p>
+                            <p style="margin:0;font-size:28px;font-weight:bold;letter-spacing:2px;color:#a17d3f;">{couponCode}</p>
+                            <p style="margin:12px 0 0;font-size:18px;font-weight:600;color:#333;">{discountPercent}% הנחה</p>
+                        </div>
+                        <p style="color:#666;font-size:14px;">הזינו את הקוד בעמוד התשלום עם אותו אימייל שנרשמתם איתו. הקופון תקף לשימוש אחד בלבד.</p>
+                    </div>
+                    <div style="background:#f5f5f5;padding:16px;text-align:center;color:#999;font-size:12px;">
+                        <p style="margin:0;">חגיגה בסטייל | www.hagigabestyle.co.il</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            """;
+
+            message.Body = new TextPart("html") { Text = html };
+
+            using var client = new SmtpClient();
+            client.Timeout = 60000;
+            var sslOptions = port == 465
+                ? MailKit.Security.SecureSocketOptions.SslOnConnect
+                : MailKit.Security.SecureSocketOptions.StartTls;
+            await client.ConnectAsync(host, port, sslOptions);
+            await client.AuthenticateAsync(user, pass);
+            await client.SendAsync(message);
+            await client.DisconnectAsync(true);
+            _logger.LogInformation("[EMAIL] Coupon email sent to {Email}", toEmail);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[EMAIL] Coupon email failed for {Email}: {Message}", toEmail, ex.Message);
+        }
+    }
+
     public async Task SendOrderConfirmationAsync(OrderDto order)
     {
         _logger.LogInformation("[EMAIL] Starting email send for order #{OrderId}", order.Id);
@@ -160,6 +235,12 @@ public class EmailService
                         </tbody>
                     </table>
 
+                    {(order.DiscountAmount > 0 ? $"""
+                    <div style="text-align:right;margin:12px 0;padding:12px;background:#f9f7f2;border-radius:8px;direction:rtl;">
+                        <p style="margin:4px 0;color:#666;">סכום ביניים: ₪{order.SubtotalAmount:F2}</p>
+                        <p style="margin:4px 0;color:#2e7d32;">הנחה ({order.CouponCode}): -₪{order.DiscountAmount:F2}</p>
+                    </div>
+                    """ : "")}
                     <!-- Total -->
                     <div style="text-align:right;margin:20px 0;padding:16px;background:#c9a54e;border-radius:8px;direction:rtl;">
                         <span style="color:#fff;font-size:20px;font-weight:bold;">סה״כ לתשלום: ₪{order.TotalAmount:F2}</span>

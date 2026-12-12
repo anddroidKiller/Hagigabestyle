@@ -12,7 +12,7 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PlaceIcon from '@mui/icons-material/Place';
 import { useCartStore } from '../store/cartStore';
-import { ordersApi, CreateOrderDto, ShippingMethod } from '../services/api';
+import { ordersApi, couponsApi, CreateOrderDto, ShippingMethod, ValidateCouponResult } from '../services/api';
 
 interface FormData {
   customerName: string;
@@ -30,14 +30,56 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('Delivery');
+  const [couponInput, setCouponInput] = useState('');
+  const [couponChecking, setCouponChecking] = useState(false);
+  const [couponResult, setCouponResult] = useState<ValidateCouponResult | null>(null);
+  const [couponMessage, setCouponMessage] = useState<{ text: string; severity: 'success' | 'error' } | null>(null);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>();
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>();
+  const customerEmail = watch('customerEmail');
+  const subtotal = totalPrice();
 
   if (items.length === 0) {
     return <Navigate to="/cart" />;
   }
 
   const isPickup = shippingMethod === 'Pickup';
+  const displayTotal = couponResult?.valid ? couponResult.totalAfterDiscount : subtotal;
+
+  const handleCheckCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) {
+      setCouponMessage({ text: t('checkout.couponRequired'), severity: 'error' });
+      setCouponResult(null);
+      return;
+    }
+    if (!customerEmail?.trim()) {
+      setCouponMessage({ text: t('checkout.couponEmailFirst'), severity: 'error' });
+      setCouponResult(null);
+      return;
+    }
+    setCouponChecking(true);
+    setCouponMessage(null);
+    try {
+      const res = await couponsApi.validate({
+        code,
+        subtotal,
+        customerEmail: customerEmail.trim(),
+      });
+      if (res.valid) {
+        setCouponResult(res);
+        setCouponMessage({ text: res.message ?? t('checkout.couponApplied'), severity: 'success' });
+      } else {
+        setCouponResult(null);
+        setCouponMessage({ text: res.message ?? t('checkout.couponInvalid'), severity: 'error' });
+      }
+    } catch {
+      setCouponResult(null);
+      setCouponMessage({ text: t('common.error'), severity: 'error' });
+    } finally {
+      setCouponChecking(false);
+    }
+  };
 
   const onSubmit = async (data: FormData) => {
     setSubmitting(true);
@@ -52,6 +94,7 @@ export default function CheckoutPage() {
         city: isPickup ? undefined : data.city,
         shippingMethod,
         notes: data.notes || undefined,
+        couponCode: couponResult?.valid ? couponInput.trim() : undefined,
         items: items.map((item) => ({
           productId: item.productId,
           packageId: item.packageId,
@@ -69,8 +112,9 @@ export default function CheckoutPage() {
       } else {
         navigate(`/order-confirmation/${result.orderId}`);
       }
-    } catch {
-      setError(t('common.error'));
+    } catch (e: unknown) {
+      const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg ?? t('common.error'));
     } finally {
       setSubmitting(false);
     }
@@ -210,6 +254,37 @@ export default function CheckoutPage() {
                   {...register('notes')}
                 />
 
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+                    {t('checkout.coupon')}
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    <TextField
+                      label={t('checkout.couponCode')}
+                      value={couponInput}
+                      onChange={(e) => {
+                        setCouponInput(e.target.value.toUpperCase());
+                        setCouponResult(null);
+                        setCouponMessage(null);
+                      }}
+                      sx={{ flex: 1, minWidth: 160 }}
+                    />
+                    <Button
+                      variant="outlined"
+                      onClick={handleCheckCoupon}
+                      disabled={couponChecking}
+                      sx={{ minHeight: 56, whiteSpace: 'nowrap' }}
+                    >
+                      {couponChecking ? t('checkout.couponChecking') : t('checkout.couponCheck')}
+                    </Button>
+                  </Box>
+                  {couponMessage && (
+                    <Alert severity={couponMessage.severity} sx={{ mt: 1 }}>
+                      {couponMessage.text}
+                    </Alert>
+                  )}
+                </Box>
+
                 <Button
                   type="submit"
                   variant="contained"
@@ -241,12 +316,30 @@ export default function CheckoutPage() {
               </Box>
             ))}
             <Divider sx={{ my: 2 }} />
+            {couponResult?.valid && (
+              <>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    {t('checkout.subtotal')}
+                  </Typography>
+                  <Typography variant="body2">₪{subtotal.toFixed(2)}</Typography>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                  <Typography variant="body2" color="success.main">
+                    {t('checkout.discount')} ({couponResult.discountPercent}%)
+                  </Typography>
+                  <Typography variant="body2" color="success.main">
+                    -₪{couponResult.discountAmount.toFixed(2)}
+                  </Typography>
+                </Box>
+              </>
+            )}
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 {t('common.total')}:
               </Typography>
               <Typography variant="h6" color="primary" sx={{ fontWeight: 700 }}>
-                ₪{totalPrice().toFixed(2)}
+                ₪{displayTotal.toFixed(2)}
               </Typography>
             </Box>
           </Paper>
