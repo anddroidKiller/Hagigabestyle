@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>אופציות תמונות קטגוריות</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+  :root { --card-w: 200px; --img-h: 120px; --radius: 12px; --shadow: 0 4px 20px rgba(0,0,0,.08); }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Rubik, system-ui, sans-serif;
+    margin: 0;
+    padding: 32px 24px 48px;
+    background: #faf8f5;
+    color: #2d2a26;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; }
+  p.lead { margin: 0 0 28px; color: #666; font-size: 0.95rem; }
+  h2 { font-size: 1.15rem; margin: 32px 0 16px; padding-top: 8px; border-top: 1px solid #e8e4de; }
+  .row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 20px;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .option {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .option-tag {
+    font-size: 0.8rem;
+    color: #a67c52;
+    font-weight: 700;
+    margin: 0;
+  }
+  .card {
+    width: var(--card-w);
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .card .img { height: var(--img-h); background-size: cover; background-position: center; }
+  .card .body { padding: 12px 10px 14px; }
+  .card .title { font-weight: 600; font-size: 0.95rem; margin: 0 0 4px; }
+  .card .meta { font-size: 0.8rem; color: #888; margin: 0; }
+  .hint { font-size: 0.85rem; color: #555; max-width: 720px; margin-bottom: 12px; line-height: 1.5; }
+  @media (max-width: 700px) {
+    .row { flex-wrap: wrap; }
+  }
+  </style>
+</head>
+<body>
+  <h1>אופציות תמונות לקטגוריות</h1>
+  <p class="lead">תצוגה בגודל כרטיס כמו בדף הבית. בחר אות/ב/ג לכל קטגוריה.</p>
+
+  <h2>סט צלחות</h2>
+  <p class="hint"><strong>א</strong> — זהב־שמנת. <strong>ב</strong> — מינימליסטי. <strong>ג</strong> — צבעוני לילדים.</p>
+  <div class="row">
+    <section class="option">
+      <p class="option-tag">אופציה א</p>
+      <div class="card">
+        <div class="img" style="background-image:url('/category-options/category-plate-set-option-a.jpg')"></div>
+        <div class="body"><p class="title">סט צלחות</p><p class="meta">13 מוצרים</p></div>
+      </div>
+    </section>
+    <section class="option">
+      <p class="option-tag">אופציה ב</p>
+      <div class="card">
+        <div class="img" style="background-image:url('/category-options/category-plate-set-option-b.jpg')"></div>
+        <div class="body"><p class="title">סט צלחות</p><p class="meta">13 מוצרים</p></div>
+      </div>
+    </section>
+    <section class="option">
+      <p class="option-tag">אופציה ג</p>
+      <div class="card">
+        <div class="img" style="background-image:url('/category-options/category-plate-set-option-c.jpg')"></div>
+        <div class="body"><p class="title">סט צלחות</p><p class="meta">13 מוצרים</p></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>עציצים ואגרטלים</h2>
+  <p class="hint"><strong>א</strong> — קרמי אלגנטי. <strong>ב</strong> — טבעי. <strong>ג</strong> — פסטל שמח.</p>
+  <div class="row">
+    <section class="option">
+      <p class="option-tag">אופציה א</p>
+      <div class="card">
+        <div class="img" style="background-image:url('/category-options/category-pots-vases-option-a.jpg')"></div>
+        <div class="body"><p class="title">עציצים ואגרטלים</p><p class="meta">12 מוצרים</p></div>
+      </div>
+    </section>
+    <section class="option">
+      <p class="option-tag">אופציה ב</p>
+      <div class="card">
+        <div class="img" style="background-image:url('/category-options/category-pots-vases-option-b.jpg')"></div>
+        <div class="body"><p class="title">עציצים ואגרטלים</p><p class="meta">12 מוצרים</p></div>
+      </div>
+    </section>
+    <section class="option">
+      <p class="option-tag">אופציה ג</p>
+      <div class="card">
+        <div class="img" style="background-image:url('/category-options/category-pots-vases-option-c.jpg')"></div>
+        <div class="body"><p class="title">עציצים ואגרטלים</p><p class="meta">12 מוצרים</p></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
