@@ -43,6 +43,11 @@
     "hotProductsSubtitle": "What everyone is buying this month",
     "viewAll": "View All"
   },
+  "search": {
+    "placeholder": "Search by product name...",
+    "resultsFor": "Results for \"{{query}}\"",
+    "typeToSearch": "Type a product name in the search bar above"
+  },
   "product": {
     "details": "Product Details",
     "inStock": "In Stock",

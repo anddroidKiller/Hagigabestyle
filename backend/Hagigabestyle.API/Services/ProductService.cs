@@ -78,6 +78,105 @@ public class ProductService
         return MapToDto(product, sales.GetValueOrDefault(id, 0));
     }
 
+    public async Task<List<ProductDto>> SearchAsync(string? query, int limit = 20)
+    {
+        var q = query?.Trim();
+        if (string.IsNullOrWhiteSpace(q))
+            return new List<ProductDto>();
+
+        limit = Math.Clamp(limit, 1, 100);
+        var tokens = q.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (tokens.Length == 0)
+            return new List<ProductDto>();
+
+        var filtered = _db.Products.Include(p => p.Category).Where(p => p.IsActive);
+
+        foreach (var token in tokens)
+        {
+            var pattern = $"%{EscapeLike(token)}%";
+            filtered = filtered.Where(p =>
+                EF.Functions.ILike(p.NameHe, pattern) ||
+                EF.Functions.ILike(p.NameEn, pattern) ||
+                EF.Functions.ILike(p.DescriptionHe ?? "", pattern) ||
+                EF.Functions.ILike(p.DescriptionEn ?? "", pattern) ||
+                EF.Functions.ILike(p.Barcode ?? "", pattern));
+        }
+
+        var candidates = await filtered.Take(250).ToListAsync();
+        var ranked = candidates
+            .Select(p => (Product: p, Score: ScoreProduct(p, q, tokens)))
+            .Where(x => x.Score > 0)
+            .OrderByDescending(x => x.Score)
+            .ThenBy(x => x.Product.NameHe.Length)
+            .Take(limit)
+            .Select(x => x.Product)
+            .ToList();
+
+        var ids = ranked.Select(p => p.Id).ToList();
+        var sales = await GetMonthlySalesAsync(ids);
+        return ranked.Select(p => MapToDto(p, sales.GetValueOrDefault(p.Id, 0))).ToList();
+    }
+
+    private static string EscapeLike(string value) =>
+        value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
+    private static int ScoreProduct(Product p, string query, string[] tokens)
+    {
+        var q = NormalizeSearchText(query);
+        var nameHe = NormalizeSearchText(p.NameHe);
+        var nameEn = NormalizeSearchText(p.NameEn);
+        var descHe = NormalizeSearchText(p.DescriptionHe ?? "");
+        var descEn = NormalizeSearchText(p.DescriptionEn ?? "");
+        var barcode = NormalizeSearchText(p.Barcode ?? "");
+
+        var score = 0;
+
+        if (!string.IsNullOrEmpty(nameHe))
+        {
+            if (nameHe == q) score = Math.Max(score, 10_000);
+            else if (nameHe.StartsWith(q, StringComparison.Ordinal)) score = Math.Max(score, 7_000);
+            else if (nameHe.Contains(q, StringComparison.Ordinal)) score = Math.Max(score, 5_000);
+        }
+
+        if (!string.IsNullOrEmpty(nameEn))
+        {
+            if (nameEn == q) score = Math.Max(score, 9_500);
+            else if (nameEn.StartsWith(q, StringComparison.Ordinal)) score = Math.Max(score, 6_500);
+            else if (nameEn.Contains(q, StringComparison.Ordinal)) score = Math.Max(score, 4_500);
+        }
+
+        if (!string.IsNullOrEmpty(barcode) && barcode.Contains(q, StringComparison.Ordinal))
+            score = Math.Max(score, 8_000);
+
+        var tokenHits = 0;
+        foreach (var token in tokens)
+        {
+            var t = NormalizeSearchText(token);
+            if (string.IsNullOrEmpty(t)) continue;
+            if (nameHe.Contains(t, StringComparison.Ordinal)
+                || nameEn.Contains(t, StringComparison.Ordinal)
+                || descHe.Contains(t, StringComparison.Ordinal)
+                || descEn.Contains(t, StringComparison.Ordinal)
+                || barcode.Contains(t, StringComparison.Ordinal))
+            {
+                tokenHits++;
+            }
+        }
+
+        if (tokenHits == tokens.Length)
+            score += 1_500 + tokenHits * 200;
+        else if (tokenHits > 0)
+            score += tokenHits * 100;
+
+        if (score > 0 && (descHe.Contains(q, StringComparison.Ordinal) || descEn.Contains(q, StringComparison.Ordinal)))
+            score += 300;
+
+        return score;
+    }
+
+    private static string NormalizeSearchText(string value) =>
+        value.Trim().ToLowerInvariant();
+
     private async Task<Dictionary<int, int>> GetMonthlySalesAsync(IReadOnlyCollection<int> productIds)
     {
         if (productIds.Count == 0) return new Dictionary<int, int>();

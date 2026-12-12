@@ -24,6 +24,12 @@ public class ProductsController : ControllerBase
         return await _service.GetHotAsync(Math.Clamp(limit, 1, 24));
     }
 
+    [HttpGet("search")]
+    public async Task<ActionResult<List<ProductDto>>> Search([FromQuery] string? q, [FromQuery] int limit = 20)
+    {
+        return await _service.SearchAsync(q, limit);
+    }
+
     [HttpGet("{id}")]
     public async Task<ActionResult<ProductDto>> GetById(int id)
     {

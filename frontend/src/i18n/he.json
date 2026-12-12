@@ -43,6 +43,11 @@
     "hotProductsSubtitle": "המוצרים שכולם קונים החודש",
     "viewAll": "צפה בהכל"
   },
+  "search": {
+    "placeholder": "חיפוש לפי שם מוצר...",
+    "resultsFor": "תוצאות עבור \"{{query}}\"",
+    "typeToSearch": "הקלידו שם מוצר בשורת החיפוש למעלה"
+  },
   "product": {
     "details": "פרטי מוצר",
     "inStock": "במלאי",

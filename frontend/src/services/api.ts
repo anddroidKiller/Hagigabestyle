@@ -176,6 +176,10 @@ export const productsApi = {
   getById: (id: number) => api.get<ProductDto>(`/products/${id}`).then(r => r.data),
   getHot: (limit = 8) =>
     api.get<ProductDto[]>('/products/hot', { params: { limit } }).then(r => r.data),
+  search: (q: string, limit = 20) =>
+    api
+      .get<ProductDto[]>('/products/search', { params: { q: q.trim(), limit } })
+      .then((r) => r.data),
 };
 
 export const packagesApi = {

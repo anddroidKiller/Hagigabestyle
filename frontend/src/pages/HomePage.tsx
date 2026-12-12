@@ -12,6 +12,7 @@ import { categoriesApi, packagesApi, productsApi, CategoryDto, PackageDto, Produ
 import { useLocalized } from '../hooks/useLocalized';
 import PackageCard from '../components/PackageCard';
 import ProductCard from '../components/ProductCard';
+import ProductSearchBar from '../components/ProductSearchBar';
 
 export default function HomePage() {
   const { t, i18n } = useTranslation();
@@ -71,6 +72,10 @@ export default function HomePage() {
       </Box>
 
       <Container maxWidth="lg" sx={{ py: 6 }}>
+        <Box sx={{ mb: 4 }}>
+          <ProductSearchBar />
+        </Box>
+
         {/* All Categories — wrap to additional rows when needed */}
         <Box sx={{ mb: 8 }}>
           <Box
