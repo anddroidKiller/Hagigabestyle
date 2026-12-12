@@ -5,8 +5,8 @@ import EmailIcon from '@mui/icons-material/Email';
 import { useTranslation } from 'react-i18next';
 import { useCartStore } from '../store/cartStore';
 
-const PHONE_DISPLAY = '055-660-8856';
-const PHONE_INTL = '972556608856';
+const PHONE_DISPLAY = '+972-050-3208666';
+const PHONE_INTL = '972503208666';
 const EMAIL = 'service@hagigabestyle.co.il';
 
 export default function ContactFabs() {
