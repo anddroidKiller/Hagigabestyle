@@ -205,7 +205,7 @@ export const adminApi = {
       .post<{ url: string }>('/admin/images', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
-      .then((r) => r.data);
+      .then((r) => r.data.url);
   },
   createCategory: (data: Partial<CategoryDto>) => api.post<CategoryDto>('/admin/categories', data).then(r => r.data),
   updateCategory: (id: number, data: Partial<CategoryDto>) => api.put<CategoryDto>(`/admin/categories/${id}`, data).then(r => r.data),

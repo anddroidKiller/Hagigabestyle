@@ -74,7 +74,7 @@ export default function AdminImageCaptureField({ imageUrl, onImageUrlChange, act
     setUploadError(null);
     setUploading(true);
     try {
-      const { url } = await adminApi.uploadImage(file);
+      const url = await adminApi.uploadImage(file);
       onImageUrlChange(url);
     } catch {
       setUploadError(t('admin.imageUploadFailed'));
