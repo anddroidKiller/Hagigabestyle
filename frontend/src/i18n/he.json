@@ -101,6 +101,8 @@
   },
   "contact": {
     "whatsapp": "וואטסאפ",
+    "whatsappChat": "שלחו הודעה בוואטסאפ",
+    "whatsappGroup": "הצטרפו לקבוצה",
     "call": "התקשרו אלינו",
     "email": "שלחו לנו מייל"
   },

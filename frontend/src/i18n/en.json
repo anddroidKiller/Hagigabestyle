@@ -101,6 +101,8 @@
   },
   "contact": {
     "whatsapp": "WhatsApp",
+    "whatsappChat": "Message us on WhatsApp",
+    "whatsappGroup": "Join our WhatsApp group",
     "call": "Call us",
     "email": "Send us an email"
   },
