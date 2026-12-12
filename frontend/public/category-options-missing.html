@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>אופציות תמונות — קטגוריות ללא תמונה</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+  :root { --card-w: 200px; --img-h: 120px; --radius: 12px; --shadow: 0 4px 20px rgba(0,0,0,.08); }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Rubik, system-ui, sans-serif;
+    margin: 0;
+    padding: 32px 24px 48px;
+    background: #faf8f5;
+    color: #2d2a26;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; }
+  p.lead { margin: 0 0 12px; color: #666; font-size: 0.95rem; max-width: 840px; line-height: 1.55; }
+  p.nav { margin: 0 0 28px; font-size: 0.9rem; }
+  p.nav a { color: #a67c52; font-weight: 600; }
+  h2 { font-size: 1.15rem; margin: 32px 0 12px; padding-top: 8px; border-top: 1px solid #e8e4de; }
+  h3 { font-size: 0.95rem; margin: 16px 0 8px; color: #6b5b4d; font-weight: 600; }
+  .row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 20px;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .option {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .option-tag {
+    font-size: 0.8rem;
+    color: #a67c52;
+    font-weight: 700;
+    margin: 0;
+  }
+  .card {
+    width: var(--card-w);
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .card .img { height: var(--img-h); background-size: cover; background-position: center; }
+  .card .body { padding: 12px 10px 14px; }
+  .card .title { font-weight: 600; font-size: 0.95rem; margin: 0 0 4px; }
+  .card .meta { font-size: 0.8rem; color: #888; margin: 0; }
+  .hint { font-size: 0.85rem; color: #555; max-width: 840px; margin-bottom: 12px; line-height: 1.5; }
+  code.copy {
+    display: block;
+    font-size: 0.72rem;
+    color: #666;
+    margin-top: 4px;
+    word-break: break-all;
+    max-width: var(--card-w);
+  }
+  @media (max-width: 700px) { .row { flex-wrap: wrap; } }
+  </style>
+</head>
+<body>
+  <h1>קטגוריות ללא תמונה — בחר אופציה</h1>
+  <p class="lead">
+    לכל קטגוריה יש <strong>שש</strong> אופציות: א–ג (סגנון כללי) וד–ו (חדש, מותאם למוצרים שבאתר לפי הקטלוג ב־hagigabestyle.co.il).
+    כתוב לי לכל קטגוריה איזו אות בחרת (למשל: מגשים לאפייה — ד).
+  </p>
+  <p class="nav"><a href="/category-options.html">← אופציות קודמות (סט צלחות / עציצים)</a></p>
+
+  <div id="sections"></div>
+
+  <script>
+    const BASE = '/category-options-missing';
+    const categories = [
+      { slug: 'baking-trays', title: 'מגשים ואביזרים לאפייה', count: 52,
+        hintGeneral: '<strong>א</strong> זהב־שמנת. <strong>ב</strong> מינימליסטי לבן. <strong>ג</strong> ורוד פסטל.',
+        hintProduct: '<strong>ד</strong> תבניות אלומיניום זהב־שחור + כוסות קינוח. <strong>ה</strong> שקיות זילוף וגביעי נייר. <strong>ו</strong> תבניות קרטון לאפייה.' },
+      { slug: 'casseroles', title: 'קסרולים ומרקיות', count: 50,
+        hintGeneral: '<strong>א</strong> קרמיקה. <strong>ב</strong> אמייל צבעוני. <strong>ג</strong> נירוסטה.',
+        hintProduct: '<strong>ד</strong> קסרול טוסקנה קרם. <strong>ה</strong> מרקיות שקופות פס זהב. <strong>ו</strong> גאליס ורוד/שמפניה.' },
+      { slug: 'wooden-utensils', title: 'כלים מעץ', count: 13,
+        hintGeneral: '<strong>א</strong> במבוק. <strong>ב</strong> אגוז. <strong>ג</strong> עץ בהיר.',
+        hintProduct: '<strong>ד</strong> צלחות כוכב/עגולות. <strong>ה</strong> קערות סירה וקונוס עץ. <strong>ו</strong> צלחות מרובעות ומרקיות עץ.' },
+      { slug: 'event-accessories', title: 'אביזרים לאירועים', count: 6,
+        hintGeneral: '<strong>א</strong> זהב־לבן. <strong>ב</strong> חתונה ורוד. <strong>ג</strong> מסיבה.',
+        hintProduct: '<strong>ד</strong> סלסלת חינה זהב. <strong>ה</strong> נרות ופדים לחינה. <strong>ו</strong> תיבות זהב ופדים כסף.' },
+      { slug: 'aluminum-pans', title: 'תבניות אלומיניום', count: 14,
+        hintGeneral: '<strong>א</strong> מגשים מסודרים. <strong>ב</strong> עגולות. <strong>ג</strong> עם מכסה.',
+        hintProduct: '<strong>ד</strong> תבניות מלבן הנמל. <strong>ה</strong> עגולות ואינגליש. <strong>ו</strong> סירים גדולים XL.' },
+      { slug: 'serving-trays', title: 'מגשים וקערות להגשה', count: 69,
+        hintGeneral: '<strong>א</strong> זהב־לבן. <strong>ב</strong> ארדיזיאה. <strong>ג</strong> קומות.',
+        hintProduct: '<strong>ד</strong> קערות שקופות נצנץ זהב. <strong>ה</strong> מגשים עמוקים שקופים. <strong>ו</strong> גביעי מרגריטה/טגין זהב.' },
+      { slug: 'biodegradable', title: 'כלים מתכלים', count: 12,
+        hintGeneral: '<strong>א</strong> דקל/במבוק. <strong>ב</strong> ירוק אקו. <strong>ג</strong> קראפט.',
+        hintProduct: '<strong>ד</strong> צלחות וקערות סוכר קנים. <strong>ה</strong> מגשים מלבן מתכלה. <strong>ו</strong> קערות עם מכסה.' },
+      { slug: 'home-kitchen', title: 'מוצרים לבית ולמטבח', count: 47,
+        hintGeneral: '<strong>א</strong> זכוכית. <strong>ב</strong> נחושת. <strong>ג</strong> ירוק מודרני.',
+        hintProduct: '<strong>ד</strong> סט סכו״ם זהב + מעמד עוגה. <strong>ה</strong> סט כסף ותבלינים. <strong>ו</strong> סלסלי קש ומעמדי קינוחים.' },
+    ];
+
+    const optionSets = [
+      { sub: 'אופציות כלליות (א–ג)', letters: ['א', 'ב', 'ג'], suffixes: ['a', 'b', 'c'], hintKey: 'hintGeneral' },
+      { sub: 'חדש — לפי מוצרים באתר (ד–ו)', letters: ['ד', 'ה', 'ו'], suffixes: ['d', 'e', 'f'], hintKey: 'hintProduct' },
+    ];
+
+    const root = document.getElementById('sections');
+
+    function addRow(cat, letters, suffixes) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      suffixes.forEach((suf, i) => {
+        const file = `cat-${cat.slug}-option-${suf}.jpg`;
+        const section = document.createElement('section');
+        section.className = 'option';
+        section.innerHTML = `
+          <p class="option-tag">אופציה ${letters[i]}</p>
+          <div class="card">
+            <div class="img" style="background-image:url('${BASE}/${file}')"></div>
+            <div class="body">
+              <p class="title">${cat.title}</p>
+              <p class="meta">${cat.count} מוצרים</p>
+            </div>
+          </div>
+          <code class="copy">${file}</code>
+        `;
+        row.appendChild(section);
+      });
+      return row;
+    }
+
+    for (const cat of categories) {
+      const h2 = document.createElement('h2');
+      h2.textContent = cat.title;
+      root.appendChild(h2);
+
+      for (const set of optionSets) {
+        const h3 = document.createElement('h3');
+        h3.textContent = set.sub;
+        root.appendChild(h3);
+        const hint = document.createElement('p');
+        hint.className = 'hint';
+        hint.innerHTML = cat[set.hintKey];
+        root.appendChild(hint);
+        root.appendChild(addRow(cat, set.letters, set.suffixes));
+      }
+    }
+  </script>
+</body>
+</html>
