@@ -120,30 +120,35 @@ export default function ProductSearchBar({
             if (e.key === 'Escape') setOpen(false);
           }}
           placeholder={t('search.placeholder')}
-          inputProps={{ 'aria-label': t('common.search'), autoComplete: 'off' }}
           sx={{
             '& .MuiOutlinedInput-root': {
               bgcolor: 'background.paper',
               borderRadius: 3,
             },
           }}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                {loading ? (
-                  <CircularProgress size={22} sx={{ mr: 0.5 }} />
-                ) : (
-                  <IconButton
-                    onClick={() => goToResults(query)}
-                    edge="end"
-                    aria-label={t('common.search')}
-                    color="primary"
-                  >
-                    <SearchIcon />
-                  </IconButton>
-                )}
-              </InputAdornment>
-            ),
+          slotProps={{
+            htmlInput: {
+              'aria-label': t('common.search'),
+              autoComplete: 'off',
+            },
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  {loading ? (
+                    <CircularProgress size={22} sx={{ mr: 0.5 }} />
+                  ) : (
+                    <IconButton
+                      onClick={() => goToResults(query)}
+                      edge="end"
+                      aria-label={t('common.search')}
+                      color="primary"
+                    >
+                      <SearchIcon />
+                    </IconButton>
+                  )}
+                </InputAdornment>
+              ),
+            },
           }}
         />
 
@@ -186,7 +191,7 @@ export default function ProductSearchBar({
                     <ListItemText
                       primary={getName(p)}
                       secondary={`${t('common.currency')}${p.price.toFixed(2)}`}
-                      primaryTypographyProps={{ noWrap: true, fontWeight: 600 }}
+                      slotProps={{ primary: { noWrap: true, sx: { fontWeight: 600 } } }}
                     />
                   </ListItemButton>
                 ))}
