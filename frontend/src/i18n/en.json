@@ -45,6 +45,7 @@
   },
   "search": {
     "placeholder": "Search by product name...",
+    "placeholderShort": "Search",
     "resultsFor": "Results for \"{{query}}\"",
     "typeToSearch": "Type a product name in the search bar above"
   },

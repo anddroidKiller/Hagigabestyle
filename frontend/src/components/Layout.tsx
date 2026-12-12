@@ -15,6 +15,7 @@ import { useAuthStore } from '../store/authStore';
 import { useSiteSettingsStore } from '../store/siteSettingsStore';
 import ContactFabs from './ContactFabs';
 import PromotionPopup from './PromotionPopup';
+import ProductSearchBar from './ProductSearchBar';
 
 export default function Layout() {
   const { t, i18n } = useTranslation();
@@ -118,15 +119,24 @@ export default function Layout() {
               </Box>
             )}
 
-            <IconButton onClick={toggleLanguage} size="small" title={t('common.language')}>
-              <TranslateIcon />
-            </IconButton>
-
-            <IconButton onClick={() => navigate('/cart')} color="inherit">
-              <Badge badgeContent={totalItems} color="primary">
-                <ShoppingCartIcon />
-              </Badge>
-            </IconButton>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: { xs: 0.25, sm: 0.5 },
+                direction: 'ltr',
+              }}
+            >
+              <ProductSearchBar compact />
+              <IconButton onClick={toggleLanguage} size="small" title={t('common.language')}>
+                <TranslateIcon />
+              </IconButton>
+              <IconButton onClick={() => navigate('/cart')} color="inherit">
+                <Badge badgeContent={totalItems} color="primary">
+                  <ShoppingCartIcon />
+                </Badge>
+              </IconButton>
+            </Box>
           </Toolbar>
         </Container>
       </AppBar>

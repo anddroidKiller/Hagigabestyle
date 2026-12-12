@@ -45,6 +45,7 @@
   },
   "search": {
     "placeholder": "חיפוש לפי שם מוצר...",
+    "placeholderShort": "חיפוש מוצר",
     "resultsFor": "תוצאות עבור \"{{query}}\"",
     "typeToSearch": "הקלידו שם מוצר בשורת החיפוש למעלה"
   },

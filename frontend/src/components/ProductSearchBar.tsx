@@ -28,11 +28,14 @@ type ProductSearchBarProps = {
   allowEmptySubmit?: boolean;
   /** Prefill from URL on the results page. */
   initialQuery?: string;
+  /** Narrow field for the app header; default is wider (e.g. search results page). */
+  compact?: boolean;
 };
 
 export default function ProductSearchBar({
   allowEmptySubmit = false,
   initialQuery = '',
+  compact = false,
 }: ProductSearchBarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -104,9 +107,18 @@ export default function ProductSearchBar({
 
   return (
     <ClickAwayListener onClickAway={() => setOpen(false)}>
-      <Box sx={{ position: 'relative', width: '100%', maxWidth: 560, mx: 'auto' }}>
+      <Box
+        sx={{
+          position: 'relative',
+          width: compact ? { xs: 132, sm: 200, md: 240 } : '100%',
+          maxWidth: compact ? undefined : 560,
+          mx: compact ? 0 : 'auto',
+          flexShrink: 0,
+        }}
+      >
         <TextField
           fullWidth
+          size={compact ? 'small' : 'medium'}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => {
@@ -119,13 +131,18 @@ export default function ProductSearchBar({
             }
             if (e.key === 'Escape') setOpen(false);
           }}
-          placeholder={t('search.placeholder')}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              bgcolor: 'background.paper',
-              borderRadius: 3,
+          placeholder={compact ? t('search.placeholderShort') : t('search.placeholder')}
+          sx={[
+            {
+              '& .MuiOutlinedInput-root': {
+                bgcolor: compact ? 'rgba(255,255,255,0.95)' : 'background.paper',
+                borderRadius: compact ? 2 : 3,
+              },
             },
-          }}
+            compact && {
+              '& .MuiOutlinedInput-input': { py: 0.75, fontSize: '0.875rem' },
+            },
+          ]}
           slotProps={{
             htmlInput: {
               'aria-label': t('common.search'),
@@ -135,15 +152,16 @@ export default function ProductSearchBar({
               endAdornment: (
                 <InputAdornment position="end">
                   {loading ? (
-                    <CircularProgress size={22} sx={{ mr: 0.5 }} />
+                    <CircularProgress size={compact ? 18 : 22} sx={{ mr: 0.5 }} />
                   ) : (
                     <IconButton
                       onClick={() => goToResults(query)}
                       edge="end"
+                      size={compact ? 'small' : 'medium'}
                       aria-label={t('common.search')}
                       color="primary"
                     >
-                      <SearchIcon />
+                      <SearchIcon fontSize={compact ? 'small' : 'medium'} />
                     </IconButton>
                   )}
                 </InputAdornment>
@@ -160,7 +178,8 @@ export default function ProductSearchBar({
               top: 'calc(100% + 4px)',
               left: 0,
               right: 0,
-              zIndex: (theme) => theme.zIndex.modal,
+              zIndex: (theme) => theme.zIndex.modal + 2,
+              minWidth: compact ? 280 : undefined,
               maxHeight: 320,
               overflow: 'auto',
               borderRadius: 2,
