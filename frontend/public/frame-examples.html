@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>דוגמאות מסגרת למוצר</title>
+  <style>
+    :root {
+      --ink: #2b2420;
+      --gold: #c4a35a;
+      --gold-soft: #dfc58a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(160deg, #efe6d8, #f8f4ee 45%, #ebe3d6);
+      color: var(--ink);
+      padding: 32px 20px 48px;
+    }
+    h1 {
+      text-align: center;
+      font-weight: 700;
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+    p.sub {
+      text-align: center;
+      margin: 0 0 12px;
+      opacity: 0.75;
+    }
+    h2 {
+      max-width: 1100px;
+      margin: 36px auto 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+    .grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .option { text-align: center; }
+    .label {
+      margin: 12px 0 4px;
+      font-weight: 700;
+    }
+    .hint {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin: 0;
+    }
+
+    .stage {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .product-img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Original 3 */
+    .frame-gold {
+      border-radius: 18px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #fffaf3, #f7f1e8);
+      box-shadow: 0 8px 24px rgba(80, 55, 20, 0.12);
+      padding: 18px;
+    }
+    .frame-gold .stage { background: #fff; border-radius: 12px; }
+
+    .frame-double {
+      border-radius: 16px;
+      border: 1.5px solid #3a322c;
+      padding: 6px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+    }
+    .frame-double .inner {
+      border-radius: 12px;
+      border: 1.5px solid var(--gold-soft);
+      background: #fcf8f2;
+      padding: 14px;
+      height: 100%;
+    }
+    .frame-double .stage { background: #fff; border-radius: 8px; }
+
+    .frame-mat {
+      border-radius: 22px;
+      border: 1px solid #e4d5c8;
+      background: linear-gradient(160deg, #fff, #f3e6de);
+      padding: 22px;
+      box-shadow: 0 10px 28px rgba(90, 60, 40, 0.1);
+    }
+    .frame-mat .stage {
+      background: rgba(255,255,255,0.8);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    /* New light (not pure white) backgrounds */
+    .card {
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 22px rgba(60, 40, 20, 0.1);
+    }
+    .card .stage {
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .bg-warm-cream {
+      background: #f3eadc;
+      border: 1.5px solid #e2d3bc;
+    }
+    .bg-warm-cream .stage { background: #f8f2e8; }
+
+    .bg-sand {
+      background: #efe4d4;
+      border: 1.5px solid #dccbb4;
+    }
+    .bg-sand .stage { background: #f6eee3; }
+
+    .bg-champagne {
+      background: linear-gradient(160deg, #f7efdf, #efe2cb);
+      border: 1.5px solid #dfcfae;
+    }
+    .bg-champagne .stage { background: #faf4e9; }
+
+    .bg-blush {
+      background: #f4e8e2;
+      border: 1.5px solid #e5d3cb;
+    }
+    .bg-blush .stage { background: #faf2ee; }
+
+    .bg-soft-gray {
+      background: #ece9e4;
+      border: 1.5px solid #d9d4cd;
+    }
+    .bg-soft-gray .stage { background: #f4f1ec; }
+
+    .bg-linen {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.25), transparent),
+        #ebe3d5;
+      border: 1.5px solid #d7cbb8;
+    }
+    .bg-linen .stage { background: #f5efe5; }
+
+    .bg-pearl {
+      background: linear-gradient(145deg, #f2efe8, #e8e2d8);
+      border: 1.5px solid #d8d1c5;
+    }
+    .bg-pearl .stage { background: #f7f4ee; }
+
+    .bg-ivory-gold {
+      background: #f1e8d6;
+      border: 2px solid #cbb27a;
+      padding: 14px;
+    }
+    .bg-ivory-gold .stage { background: #f8f1e4; }
+  </style>
+</head>
+<body>
+  <h1>דוגמאות מסגרת על המוצר שלך</h1>
+  <p class="sub">אותה תמונה — סגנונות מסגרת ורקעים בהירים (לא לבן נקי)</p>
+
+  <h2>המסגרות המקוריות</h2>
+  <div class="grid">
+    <div class="option">
+      <div class="frame-gold">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="זהב עדין" />
+        </div>
+      </div>
+      <div class="label">1. זהב עדין</div>
+      <p class="hint">אלגנטי וחגיגי</p>
+    </div>
+
+    <div class="option">
+      <div class="frame-double">
+        <div class="inner">
+          <div class="stage">
+            <img class="product-img" src="./frame-product-sample.png" alt="מסגרת כפולה" />
+          </div>
+        </div>
+      </div>
+      <div class="label">2. מסגרת כפולה</div>
+      <p class="hint">קטלוגי פרימיום</p>
+    </div>
+
+    <div class="option">
+      <div class="frame-mat">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="מט רך" />
+        </div>
+      </div>
+      <div class="label">3. מט רך</div>
+      <p class="hint">רך ומודרני</p>
+    </div>
+  </div>
+
+  <h2>רקעים בהירים — לא לבן לגמרי</h2>
+  <div class="grid">
+    <div class="option">
+      <div class="card bg-warm-cream">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="קרם חם" />
+        </div>
+      </div>
+      <div class="label">4. קרם חם</div>
+      <p class="hint">בהיר ורך, נעים לעין</p>
+    </div>
+
+    <div class="option">
+      <div class="card bg-sand">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="חול בהיר" />
+        </div>
+      </div>
+      <div class="label">5. חול בהיר</div>
+      <p class="hint">גוון חולי עדין</p>
+    </div>
+
+    <div class="option">
+      <div class="card bg-champagne">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="שמפניה" />
+        </div>
+      </div>
+      <div class="label">6. שמפניה</div>
+      <p class="hint">חם עם נגיעת זהב</p>
+    </div>
+
+    <div class="option">
+      <div class="card bg-blush">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="ורוד אפרסק" />
+        </div>
+      </div>
+      <div class="label">7. אפרסק עדין</div>
+      <p class="hint">ורוד-חמים מאוד קל</p>
+    </div>
+
+    <div class="option">
+      <div class="card bg-soft-gray">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="אפור רך" />
+        </div>
+      </div>
+      <div class="label">8. אפור רך</div>
+      <p class="hint">נייטרלי ומודרני</p>
+    </div>
+
+    <div class="option">
+      <div class="card bg-linen">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="פשתן" />
+        </div>
+      </div>
+      <div class="label">9. פשתן</div>
+      <p class="hint">טבעי וחם</p>
+    </div>
+
+    <div class="option">
+      <div class="card bg-pearl">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="פנינה" />
+        </div>
+      </div>
+      <div class="label">10. פנינה</div>
+      <p class="hint">אפור-שמנת עדין</p>
+    </div>
+
+    <div class="option">
+      <div class="card bg-ivory-gold">
+        <div class="stage">
+          <img class="product-img" src="./frame-product-sample.png" alt="שנהב וזהב" />
+        </div>
+      </div>
+      <div class="label">11. שנהב + זהב</div>
+      <p class="hint">רקע שנהב עם מסגרת זהב</p>
+    </div>
+  </div>
+</body>
+</html>

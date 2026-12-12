@@ -28,3 +28,8 @@ public class UpdateCategoryDto
     public int SortOrder { get; set; }
     public bool IsActive { get; set; }
 }
+
+public class UploadImageResultDto
+{
+    public string Url { get; set; } = string.Empty;
+}

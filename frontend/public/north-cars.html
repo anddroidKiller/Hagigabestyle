@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>צפון רכב | השכרת מכוניות בצפון</title>
+  <meta name="description" content="השכרת רכבים ומכוניות בגליל, בגולן ובכל הצפון. איסוף בטבריה, צפת, כרמיאל, נהריה וקריית שמונה. התקשרו 052-732-1789." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #142018;
+      --forest: #16362b;
+      --leaf: #2c6a4f;
+      --sand: #f6f1e8;
+      --paper: #fffdf9;
+      --gold: #b8893d;
+      --line: #e4d9c8;
+      --muted: #5d675f;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Heebo", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--sand);
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(22, 54, 43, 0.94);
+      color: #fff;
+      backdrop-filter: blur(10px);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 72px;
+    }
+    .brand { font-weight: 800; letter-spacing: -0.03em; font-size: 1.25rem; text-decoration: none; }
+    .brand span { color: #e7c27a; }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
+    .nav-links a { color: #f4efe6; text-decoration: none; font-weight: 500; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 12px 18px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+    }
+    .btn-gold { background: linear-gradient(180deg, #e8c98a, #c49645); color: #1d160c; }
+    .btn-green { background: #25d366; color: #083018; }
+    .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); }
+
+    .hero {
+      position: relative;
+      min-height: 88vh;
+      display: grid;
+      align-items: end;
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(12, 24, 18, .25), rgba(12, 24, 18, .72)),
+        url("https://images.unsplash.com/photo-1677124192251-d1f504fc60ac?auto=format&fit=crop&w=2000&q=80") center/cover no-repeat;
+    }
+    .hero-card {
+      margin-bottom: 48px;
+      max-width: 680px;
+      background: rgba(20, 32, 24, .55);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 28px;
+      padding: 28px;
+      backdrop-filter: blur(8px);
+    }
+    .eyebrow { color: #e7c27a; font-weight: 700; margin: 0 0 8px; }
+    h1 { font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.05; margin: 0 0 12px; }
+    .lead { font-size: 1.15rem; margin: 0 0 20px; color: #f7f1e6; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .pill {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: .92rem;
+    }
+
+    section { padding: 72px 0; }
+    h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 640px; }
+
+    .fleet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      background: var(--paper);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 30px rgba(40, 30, 10, .06);
+    }
+    .card img { height: 170px; width: 100%; object-fit: cover; }
+    .card-body { padding: 16px 16px 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+    .price { color: var(--leaf); font-weight: 800; margin: 8px 0 0; }
+    .card p { margin: 0; color: var(--muted); }
+
+    .why {
+      background: var(--forest);
+      color: #fff;
+    }
+    .why .sub { color: #d7e4dc; }
+    .grid-3, .grid-4 { display: grid; gap: 14px; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .panel {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .panel strong { display: block; font-size: 1.15rem; margin-bottom: 6px; }
+    .steps { counter-reset: step; }
+    .step { position: relative; padding-top: 8px; }
+    .num {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--gold); color: #1d160c; font-weight: 800; margin-bottom: 10px;
+    }
+    .light .panel { background: var(--paper); border-color: var(--line); color: var(--ink); }
+
+    .gallery { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 220px 220px; gap: 12px; }
+    .gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+    .gallery img:first-child { grid-row: 1 / span 2; }
+
+    details {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { margin: 10px 0 0; color: var(--muted); }
+
+    .contact {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .contact-card, form {
+      background: var(--paper);
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      padding: 22px;
+    }
+    label { display: block; font-weight: 700; margin: 12px 0 6px; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font: inherit;
+      background: #fff;
+    }
+    .phone { font-size: 2rem; font-weight: 800; margin: 8px 0; letter-spacing: .02em; }
+    footer { background: var(--ink); color: #d9d3c8; padding: 28px 0; font-size: .92rem; }
+    footer a { color: #e7c27a; }
+    .wa {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 30;
+      background: #25d366;
+      color: #083018;
+      text-decoration: none;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 14px 18px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+    }
+    @media (max-width: 900px) {
+      .nav-links a:not(.btn) { display: none; }
+      .fleet, .grid-4, .grid-3, .contact, .gallery { grid-template-columns: 1fr; }
+      .gallery { grid-template-rows: none; }
+      .gallery img:first-child { grid-row: auto; height: 240px; }
+      .gallery img { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#hero">צפון <span>רכב</span></a>
+      <nav class="nav-links">
+        <a href="#fleet">הרכבים</a>
+        <a href="#why">למה אנחנו</a>
+        <a href="#how">איך זה עובד</a>
+        <a href="#faq">שאלות</a>
+        <a class="btn btn-gold" href="tel:0527321789">052-732-1789</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="hero" class="hero">
+    <div class="wrap">
+      <div class="hero-card">
+        <p class="eyebrow">השכרת רכבים ומכוניות בצפון</p>
+        <h1>רכב מוכן לכנרת, לגולן ולגליל</h1>
+        <p class="lead">מכוניות נקיות, ביטוח בסיסי כלול, ואיסוף בטבריה, צפת, כרמיאל, נהריה או קריית שמונה. מתאמים בוואטסאפ תוך כמה דקות.</p>
+        <div class="cta-row">
+          <a class="btn btn-green" href="https://wa.me/972527321789?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20%D7%94%D7%A9%D7%9B%D7%A8%D7%AA%20%D7%A8%D7%9B%D7%91%20%D7%91%D7%A6%D7%A4%D7%95%D7%9F" target="_blank" rel="noopener">שלחו וואטסאפ</a>
+          <a class="btn btn-ghost" href="tel:0527321789">התקשרו עכשיו</a>
+        </div>
+        <div class="pills">
+          <span class="pill">אוטומט</span>
+          <span class="pill">כיסא תינוק לפי בקשה</span>
+          <span class="pill">מסירה למלון</span>
+          <span class="pill">זמינות 7 ימים</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="fleet">
+    <div class="wrap">
+      <h2>איזה רכב מתאים לטיול</h2>
+      <p class="sub">המחירים לדוגמה, ליום השכרה בעונה רגילה. המחיר הסופי נקבע לפי תאריכים ונקודת איסוף.</p>
+      <div class="fleet">
+        <article class="card">
+          <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" alt="רכב קטן לבן" />
+          <div class="card-body">
+            <h3>קטן לעיר</h3>
+            <p>נוח לצפת, לעכו ולחניה צפופה. 5 מקומות, תא מטען לסוף שבוע.</p>
+            <p class="price">החל מ־180 ₪ ליום</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=900&q=80" alt="מכונית משפחתית" />
+          <div class="card-body">
+            <h3>משפחתי</h3>
+            <p>לכנרת ולכביש 90. מרווח לרגליים ולעגלת תינוק.</p>
+            <p class="price">החל מ־240 ₪ ליום</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" alt="רכב שטח" />
+          <div class="card-body">
+            <h3>ג׳יפ ו־SUV</h3>
+            <p>לגולן, לבניאס ולדרכי נוף. גובה ישיבה ונוחות בדרכים מפותלות.</p>
+            <p class="price">החל מ־320 ₪ ליום</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=900&q=80" alt="רכב לטיול ארוך" />
+          <div class="card-body">
+            <h3>7 מקומות</h3>
+            <p>למשפחה מורחבת או לקבוצה. מזוודות, צידנית ומסלול של כמה ימים.</p>
+            <p class="price">החל מ־390 ₪ ליום</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="why" id="why">
+    <div class="wrap">
+      <h2>למה לקחת רכב מאיתנו</h2>
+      <p class="sub">שירות מקומי לצפון, בלי להגיע לנתב״ג ובלי להמתין בדלפק.</p>
+      <div class="grid-4">
+        <div class="panel"><strong>איסוף אצלכם</strong>מלון בטבריה, צימר בראש פינה, או תחנה מרכזית בצפת.</div>
+        <div class="panel"><strong>רכב נקי ומלא</strong>מוסרים עם דלק, מזגן תקין ובדיקה קצרה יחד איתכם.</div>
+        <div class="panel"><strong>ביטוח בסיסי</strong>כלול במחיר. אפשר להוסיף ביטוח מקיף לפני היציאה.</div>
+        <div class="panel"><strong>מענה מהיר</strong>וואטסאפ או שיחה ל־052-732-1789, גם בערב לפני הטיול.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="light">
+    <div class="wrap">
+      <h2>איך זה עובד</h2>
+      <p class="sub">שלושה צעדים, בלי טפסים ארוכים.</p>
+      <div class="grid-3 steps">
+        <div class="panel step"><div class="num">1</div><strong>שולחים תאריכים</strong><p>וואטסאפ עם יום איסוף, יום החזרה וכמה נוסעים.</p></div>
+        <div class="panel step"><div class="num">2</div><strong>בוחרים רכב</strong><p>מקבלים אפשרויות פנויות ומחיר סופי לאותם ימים.</p></div>
+        <div class="panel step"><div class="num">3</div><strong>עולים לדרך</strong><p>נפגשים בצפון, חותמים, מקבלים מפתחות ויוצאים לכנרת או לגולן.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>מהצפון</h2>
+      <p class="sub">הרכבים יוצאים לטיולים סביב הכנרת, הגליל העליון ורמת הגולן.</p>
+      <div class="gallery">
+        <img src="https://images.unsplash.com/photo-1677124192251-d1f504fc60ac?auto=format&fit=crop&w=1400&q=80" alt="הכנרת וההרים סביבה" />
+        <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=900&q=80" alt="נסיעה בכביש פתוח" />
+        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" alt="מכונית מוכנה ליציאה" />
+        <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80" alt="רכב כביש-שטח" />
+        <img src="https://images.unsplash.com/photo-1648324468113-0331b7786029?auto=format&fit=crop&w=900&q=80" alt="מים שקטים בכנרת" />
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>שאלות נפוצות</h2>
+      <p class="sub">בקצרה, לפני שמתקשרים.</p>
+      <details open>
+        <summary>מאיזה גיל אפשר לשכור?</summary>
+        <p>מגיל 21, עם רישיון נהיגה ישראלי או בינלאומי בתוקף של לפחות שנה. לנהג מתחת לגיל 24 ייתכן תוספת.</p>
+      </details>
+      <details>
+        <summary>איפה אוספים ומחזירים?</summary>
+        <p>בטבריה, צפת, ראש פינה, כרמיאל, עכו, נהריה וקריית שמונה. אפשר גם מסירה למלון או לצימר בתיאום.</p>
+      </details>
+      <details>
+        <summary>האם יש הגבלת קילומטרים?</summary>
+        <p>בחבילה הרגילה כלולים 250 ק״מ ליום. מעבר לזה חיוב לפי קילומטר, והמחיר נאמר מראש.</p>
+      </details>
+      <details>
+        <summary>אפשר כיסא בטיחות לילד?</summary>
+        <p>כן. כותבים בוואטסאפ את גיל הילד ונגודל הכיסא, ונוסיף אותו לרכב בלי עלות בסופי שבוע פנויים.</p>
+      </details>
+      <details>
+        <summary>מה קורה אם יש תקר או תקלה?</summary>
+        <p>מתקשרים אלינו למספר שעל החוזה. יש גרירה בצפון וליווי עד שחוזרים לדרך או מחליפים רכב.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact">
+      <div class="contact-card">
+        <p class="eyebrow" style="color: var(--gold);">תיאום מהיר</p>
+        <h2>דברו איתנו</h2>
+        <p class="phone"><a href="tel:0527321789">052-732-1789</a></p>
+        <p>אזור שירות: הגליל, הגולן, כנרת, גליל מערבי ועמק החולה.</p>
+        <p>שעות מענה: 08:00–20:00, כל השבוע.</p>
+        <div class="cta-row">
+          <a class="btn btn-green" href="https://wa.me/972527321789?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20%D7%94%D7%A9%D7%9B%D7%A8%D7%AA%20%D7%A8%D7%9B%D7%91%20%D7%91%D7%A6%D7%A4%D7%95%D7%9F" target="_blank" rel="noopener">וואטסאפ</a>
+          <a class="btn btn-gold" href="tel:0527321789">חיוג</a>
+        </div>
+      </div>
+      <form onsubmit="event.preventDefault(); window.location.href='https://wa.me/972527321789?text=' + encodeURIComponent('היי, אני ' + this.name.value + '. טלפון: ' + this.phone.value + '. ' + this.note.value);">
+        <h3 style="margin-top:0">השאירו פרטים</h3>
+        <label for="name">שם</label>
+        <input id="name" name="name" required placeholder="שם מלא" />
+        <label for="phone">טלפון</label>
+        <input id="phone" name="phone" required placeholder="05X-XXXXXXX" />
+        <label for="note">מתי ולאן</label>
+        <textarea id="note" name="note" rows="4" placeholder="למשל: שישי עד ראשון, איסוף בטבריה, 5 נוסעים"></textarea>
+        <button class="btn btn-gold" style="margin-top:14px" type="submit">שליחה לוואטסאפ</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      צפון רכב · השכרת מכוניות בצפון · <a href="tel:0527321789">052-732-1789</a>
+      <br />
+      תמונות: כנרת מאת Unsplash (Migdal / Sea of Galilee), ברישיון Unsplash. תמונות הרכבים מאת Unsplash.
+    </div>
+  </footer>
+
+  <a class="wa" href="https://wa.me/972527321789" target="_blank" rel="noopener">וואטסאפ</a>
+</body>
+</html>

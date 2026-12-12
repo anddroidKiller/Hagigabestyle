@@ -17,6 +17,7 @@ public class AdminController : ControllerBase
     private readonly OrderService _orderService;
     private readonly PdfService _pdfService;
     private readonly SiteSettingsService _siteSettingsService;
+    private readonly IWebHostEnvironment _env;
 
     public AdminController(
         AuthService authService,
@@ -25,7 +26,8 @@ public class AdminController : ControllerBase
         PackageService packageService,
         OrderService orderService,
         PdfService pdfService,
-        SiteSettingsService siteSettingsService)
+        SiteSettingsService siteSettingsService,
+        IWebHostEnvironment env)
     {
         _authService = authService;
         _categoryService = categoryService;
@@ -34,6 +36,7 @@ public class AdminController : ControllerBase
         _orderService = orderService;
         _pdfService = pdfService;
         _siteSettingsService = siteSettingsService;
+        _env = env;
     }
 
     [HttpPost("login")]
@@ -79,6 +82,47 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> DeleteCategory(int id)
     {
         return await _categoryService.DeleteAsync(id) ? NoContent() : NotFound();
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("images")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    public async Task<ActionResult<UploadImageResultDto>> UploadImage(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "לא נבחר קובץ." });
+
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "image/jpeg", "image/png", "image/webp", "image/gif"
+        };
+        var contentType = file.ContentType ?? "application/octet-stream";
+        if (!allowed.Contains(contentType))
+            return BadRequest(new { message = "סוג קובץ לא נתמך. העלה תמונת JPG, PNG, WEBP או GIF." });
+
+        var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
+        var uploadsDir = Path.Combine(webRoot, "images", "uploads");
+        Directory.CreateDirectory(uploadsDir);
+
+        var ext = Path.GetExtension(file.FileName);
+        if (string.IsNullOrWhiteSpace(ext) || ext.Length > 8)
+        {
+            ext = contentType switch
+            {
+                "image/png" => ".png",
+                "image/webp" => ".webp",
+                "image/gif" => ".gif",
+                _ => ".jpg"
+            };
+        }
+
+        var fileName = $"{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
+        var fullPath = Path.Combine(uploadsDir, fileName);
+
+        await using (var stream = System.IO.File.Create(fullPath))
+            await file.CopyToAsync(stream);
+
+        return Ok(new UploadImageResultDto { Url = $"/images/uploads/{fileName}" });
     }
 
     // Products CRUD

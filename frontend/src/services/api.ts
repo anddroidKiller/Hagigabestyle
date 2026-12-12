@@ -198,6 +198,15 @@ export const adminApi = {
   getDashboard: () => api.get<DashboardDto>('/admin/dashboard').then(r => r.data),
 
   getCategories: () => api.get<CategoryDto[]>('/admin/categories').then(r => r.data),
+  uploadImage: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api
+      .post<{ url: string }>('/admin/images', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then((r) => r.data);
+  },
   createCategory: (data: Partial<CategoryDto>) => api.post<CategoryDto>('/admin/categories', data).then(r => r.data),
   updateCategory: (id: number, data: Partial<CategoryDto>) => api.put<CategoryDto>(`/admin/categories/${id}`, data).then(r => r.data),
   deleteCategory: (id: number) => api.delete(`/admin/categories/${id}`),

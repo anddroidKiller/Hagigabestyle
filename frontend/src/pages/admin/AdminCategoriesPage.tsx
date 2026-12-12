@@ -10,6 +10,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import { adminApi, CategoryDto } from '../../services/api';
+import AdminImageCaptureField from '../../components/admin/AdminImageCaptureField';
 
 export default function AdminCategoriesPage() {
   const { t } = useTranslation();
@@ -97,7 +98,18 @@ export default function AdminCategoriesPage() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
             <TextField label={t('admin.nameHe')} fullWidth value={form.nameHe} onChange={e => setForm({ ...form, nameHe: e.target.value })} />
             <TextField label={t('admin.nameEn')} fullWidth value={form.nameEn} onChange={e => setForm({ ...form, nameEn: e.target.value })} />
-            <TextField label={t('admin.imageUrl')} fullWidth value={form.imageUrl} onChange={e => setForm({ ...form, imageUrl: e.target.value })} />
+            <AdminImageCaptureField
+              imageUrl={form.imageUrl}
+              onImageUrlChange={(url) => setForm({ ...form, imageUrl: url })}
+              active={dialogOpen}
+            />
+            <TextField
+              label={t('admin.imageUrl')}
+              fullWidth
+              value={form.imageUrl}
+              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+              helperText={t('admin.imageUrlOptionalHint')}
+            />
             <TextField label="סדר מיון" type="number" fullWidth value={form.sortOrder} onChange={e => setForm({ ...form, sortOrder: +e.target.value })} />
             <FormControlLabel
               control={<Switch checked={form.isActive} onChange={e => setForm({ ...form, isActive: e.target.checked })} />}
