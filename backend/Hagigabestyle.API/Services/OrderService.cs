@@ -206,7 +206,7 @@ public class OrderService
         return true;
     }
 
-    /// <summary>Marks a pending order as paid after a verified gateway callback (stores gateway transaction id).</summary>
+    /// <summary>Marks a pending order as paid after a verified gateway callback. Returns true if status changed to Paid (first time).</summary>
     public async Task<bool> RecordSuccessfulPaymentAsync(int id, string? gatewayTransactionId, string username, string fullName)
     {
         var order = await _db.Orders.FindAsync(id);
@@ -218,7 +218,7 @@ public class OrderService
         if (order.Status == OrderStatus.Paid)
         {
             await _db.SaveChangesAsync();
-            return true;
+            return false;
         }
 
         var oldStatus = order.Status;
@@ -296,6 +296,7 @@ public class OrderService
         CouponCode = o.CouponCode,
         TotalAmount = o.TotalAmount,
         Status = o.Status.ToString(),
+        PaymentReference = o.TranzilaTransactionId,
         Notes = o.Notes,
         CreatedAt = o.CreatedAt,
         Items = o.OrderItems.Select(oi => new OrderItemDto

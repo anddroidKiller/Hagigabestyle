@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Hagigabestyle.API.DTOs;
+using Hagigabestyle.API.Models;
 using Hagigabestyle.API.Services;
 
 namespace Hagigabestyle.API.Controllers;
@@ -12,23 +13,16 @@ public class OrdersController : ControllerBase
     private readonly TranzilaService _tranzilaService;
     private readonly HypPayService _hypPayService;
     private readonly IConfiguration _configuration;
-    private readonly EmailService _emailService;
-    private readonly IServiceScopeFactory _scopeFactory;
-
     public OrdersController(
         OrderService orderService,
         TranzilaService tranzilaService,
         HypPayService hypPayService,
-        IConfiguration configuration,
-        EmailService emailService,
-        IServiceScopeFactory scopeFactory)
+        IConfiguration configuration)
     {
         _orderService = orderService;
         _tranzilaService = tranzilaService;
         _hypPayService = hypPayService;
         _configuration = configuration;
-        _emailService = emailService;
-        _scopeFactory = scopeFactory;
     }
 
     [HttpPost]
@@ -61,18 +55,6 @@ public class OrdersController : ControllerBase
                 dto.City);
         }
 
-        // Send email in background with its own DI scope
-        var orderId = result.OrderId;
-        _ = Task.Run(async () =>
-        {
-            using var scope = _scopeFactory.CreateScope();
-            var orderService = scope.ServiceProvider.GetRequiredService<OrderService>();
-            var emailService = scope.ServiceProvider.GetRequiredService<EmailService>();
-            var order = await orderService.GetByIdAsync(orderId);
-            if (order != null)
-                await emailService.SendOrderConfirmationAsync(order);
-        });
-
         return Ok(result);
     }
 
@@ -81,5 +63,16 @@ public class OrdersController : ControllerBase
     {
         var order = await _orderService.GetByIdAsync(id);
         return order == null ? NotFound() : Ok(order);
+    }
+
+    [HttpGet("{id}/receipt")]
+    public async Task<IActionResult> GetReceipt(int id, [FromServices] PdfService pdfService)
+    {
+        var order = await _orderService.GetByIdAsync(id);
+        if (order == null || !string.Equals(order.Status, nameof(OrderStatus.Paid), StringComparison.OrdinalIgnoreCase))
+            return NotFound();
+
+        var pdf = pdfService.GenerateReceiptPdf(order);
+        return File(pdf, "application/pdf", $"order-{id}-receipt.pdf");
     }
 }

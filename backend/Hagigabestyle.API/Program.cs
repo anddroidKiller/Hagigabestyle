@@ -87,6 +87,7 @@ builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<PackageService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddSingleton<OrderNotificationService>();
 builder.Services.AddSingleton<TranzilaService>();
 builder.Services.AddHttpClient<HypPayService>(client =>
 {

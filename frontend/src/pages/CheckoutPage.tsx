@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import {
   Container, Typography, Box, Button, TextField, Paper, Divider, Alert, Grid,
-  ToggleButton, ToggleButtonGroup, CircularProgress,
+  ToggleButton, ToggleButtonGroup,
 } from '@mui/material';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import StorefrontIcon from '@mui/icons-material/Storefront';
@@ -28,9 +28,6 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { items, totalPrice, clearCart } = useCartStore();
   const [submitting, setSubmitting] = useState(false);
-  const [redirectingToPayment, setRedirectingToPayment] = useState(false);
-  /** Zustand clears sync; React state does not — ref blocks empty-cart redirect for one frame. */
-  const checkoutInProgressRef = useRef(false);
   const [error, setError] = useState('');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('Delivery');
   const [couponInput, setCouponInput] = useState('');
@@ -42,19 +39,8 @@ export default function CheckoutPage() {
   const customerEmail = watch('customerEmail');
   const subtotal = totalPrice();
 
-  if (items.length === 0 && !checkoutInProgressRef.current && !redirectingToPayment) {
+  if (items.length === 0) {
     return <Navigate to="/cart" />;
-  }
-
-  if (redirectingToPayment || checkoutInProgressRef.current) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 10, textAlign: 'center' }}>
-        <CircularProgress />
-        <Typography variant="body1" color="text.secondary" sx={{ mt: 2 }}>
-          {t('orderConfirmation.redirectingToPayment')}
-        </Typography>
-      </Container>
-    );
   }
 
   const isPickup = shippingMethod === 'Pickup';
@@ -119,14 +105,11 @@ export default function CheckoutPage() {
       const result = await ordersApi.create(orderDto);
 
       if (result.paymentUrl) {
-        checkoutInProgressRef.current = true;
-        setRedirectingToPayment(true);
-        // Keep cart until return from Hyp (cleared on order confirmation)
-        window.location.assign(result.paymentUrl);
+        // Skip React re-render (spinner) — navigate immediately to Hyp
+        window.location.replace(result.paymentUrl);
         return;
       }
 
-      checkoutInProgressRef.current = true;
       clearCart();
       navigate(`/order-confirmation/${result.orderId}`);
     } catch (e: unknown) {

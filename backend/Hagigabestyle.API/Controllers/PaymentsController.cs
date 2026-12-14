@@ -12,6 +12,7 @@ public class PaymentsController : ControllerBase
     private readonly HypPayService _hypPayService;
     private readonly OrderService _orderService;
     private readonly IConfiguration _configuration;
+    private readonly OrderNotificationService _orderNotifications;
     private readonly ILogger<PaymentsController> _logger;
 
     public PaymentsController(
@@ -19,12 +20,14 @@ public class PaymentsController : ControllerBase
         HypPayService hypPayService,
         OrderService orderService,
         IConfiguration configuration,
+        OrderNotificationService orderNotifications,
         ILogger<PaymentsController> logger)
     {
         _tranzilaService = tranzilaService;
         _hypPayService = hypPayService;
         _orderService = orderService;
         _configuration = configuration;
+        _orderNotifications = orderNotifications;
         _logger = logger;
     }
 
@@ -40,12 +43,20 @@ public class PaymentsController : ControllerBase
 
         if (callbackData.TryGetValue("orderId", out var orderIdStr) && int.TryParse(orderIdStr, out var orderId))
         {
-            var newStatus = isSuccess ? OrderStatus.Paid : OrderStatus.Cancelled;
-            await _orderService.UpdateStatusAsync(orderId, newStatus, "system:tranzila", "Tranzila Callback");
-
-            if (isSuccess && callbackData.TryGetValue("ConfirmationCode", out var confirmationCode))
+            if (isSuccess)
             {
-                _logger.LogInformation("Payment confirmed for order {OrderId}, confirmation: {Code}", orderId, confirmationCode);
+                callbackData.TryGetValue("ConfirmationCode", out var confirmationCode);
+                var newlyPaid = await _orderService.RecordSuccessfulPaymentAsync(
+                    orderId, confirmationCode, "system:tranzila", "Tranzila Callback");
+                if (newlyPaid)
+                {
+                    _logger.LogInformation("Payment confirmed for order {OrderId}, confirmation: {Code}", orderId, confirmationCode);
+                    _orderNotifications.SendOrderConfirmationInBackground(orderId);
+                }
+            }
+            else
+            {
+                await _orderService.UpdateStatusAsync(orderId, OrderStatus.Cancelled, "system:tranzila", "Tranzila Callback");
             }
         }
 
@@ -75,8 +86,10 @@ public class PaymentsController : ControllerBase
         if (orderId > 0 && verified)
         {
             redirectParams.TryGetValue("Id", out var hypTransactionId);
-            await _orderService.RecordSuccessfulPaymentAsync(
+            var newlyPaid = await _orderService.RecordSuccessfulPaymentAsync(
                 orderId, hypTransactionId, "system:hyp", "Hyp Pay");
+            if (newlyPaid)
+                _orderNotifications.SendOrderConfirmationInBackground(orderId);
         }
 
         var paymentQuery = verified ? "success" : "failed";

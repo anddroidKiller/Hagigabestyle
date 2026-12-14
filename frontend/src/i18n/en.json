@@ -121,6 +121,11 @@
     "paymentSuccessMessage": "Thank you! Your payment was confirmed and your order is being processed.",
     "paymentFailedTitle": "Payment not completed",
     "paymentFailedMessage": "Your payment was not confirmed. You can try again or contact us for help.",
+    "orderDetails": "Order details",
+    "paidWith": "Paid with",
+    "paidWithHyp": "Credit card (Hyp Pay)",
+    "paymentReference": "Confirmation number",
+    "downloadPdf": "Download receipt (PDF)",
     "backToHome": "Back to Home"
   },
   "admin": {

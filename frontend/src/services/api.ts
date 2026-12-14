@@ -92,8 +92,12 @@ export interface OrderDto {
   shippingAddress?: string;
   city?: string;
   shippingMethod: ShippingMethod;
+  subtotalAmount: number;
+  discountAmount: number;
+  couponCode?: string;
   totalAmount: number;
   status: string;
+  paymentReference?: string;
   notes?: string;
   createdAt: string;
   items: OrderItemDto[];

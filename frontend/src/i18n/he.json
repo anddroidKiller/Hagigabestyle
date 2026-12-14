@@ -121,6 +121,11 @@
     "paymentSuccessMessage": "תודה! התשלום אושר וההזמנה בתהליך.",
     "paymentFailedTitle": "התשלום לא הושלם",
     "paymentFailedMessage": "התשלום לא אושר. אפשר לנסות שוב או ליצור איתנו קשר.",
+    "orderDetails": "פרטי ההזמנה",
+    "paidWith": "שולם באמצעות",
+    "paidWithHyp": "כרטיס אשראי (Hyp Pay)",
+    "paymentReference": "מספר אישור",
+    "downloadPdf": "הורדת קבלה (PDF)",
     "backToHome": "חזרה לדף הבית"
   },
   "admin": {
