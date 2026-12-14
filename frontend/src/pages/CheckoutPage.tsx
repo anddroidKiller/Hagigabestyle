@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
@@ -12,7 +12,9 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PlaceIcon from '@mui/icons-material/Place';
 import { useCartStore } from '../store/cartStore';
-import { ordersApi, couponsApi, CreateOrderDto, ShippingMethod, ValidateCouponResult } from '../services/api';
+import {
+  ordersApi, couponsApi, siteSettingsApi, CreateOrderDto, ShippingMethod, ValidateCouponResult, SiteSettingsDto,
+} from '../services/api';
 
 interface FormData {
   customerName: string;
@@ -35,17 +37,35 @@ export default function CheckoutPage() {
   const [couponChecking, setCouponChecking] = useState(false);
   const [couponResult, setCouponResult] = useState<ValidateCouponResult | null>(null);
   const [couponMessage, setCouponMessage] = useState<{ text: string; severity: 'success' | 'error' } | null>(null);
+  const [checkoutSettings, setCheckoutSettings] = useState<Pick<
+    SiteSettingsDto,
+    'minDeliveryOrderAmount' | 'deliveryFee' | 'minPickupOrderAmount'
+  > | null>(null);
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>();
   const customerEmail = watch('customerEmail');
   const subtotal = totalPrice();
+
+  useEffect(() => {
+    siteSettingsApi.getStatus().then((s) => setCheckoutSettings({
+      minDeliveryOrderAmount: s.minDeliveryOrderAmount,
+      deliveryFee: s.deliveryFee,
+      minPickupOrderAmount: s.minPickupOrderAmount,
+    }));
+  }, []);
 
   if (items.length === 0) {
     return <Navigate to="/cart" />;
   }
 
   const isPickup = shippingMethod === 'Pickup';
-  const displayTotal = couponResult?.valid ? couponResult.totalAfterDiscount : subtotal;
+  const merchandiseTotal = couponResult?.valid ? couponResult.totalAfterDiscount : subtotal;
+  const shippingFee = !isPickup && checkoutSettings ? checkoutSettings.deliveryFee : 0;
+  const displayTotal = merchandiseTotal + shippingFee;
+  const minRequired = isPickup
+    ? (checkoutSettings?.minPickupOrderAmount ?? 0)
+    : (checkoutSettings?.minDeliveryOrderAmount ?? 0);
+  const belowMinimum = minRequired > 0 && merchandiseTotal < minRequired;
 
   const handleCheckCoupon = async () => {
     const code = couponInput.trim();
@@ -83,6 +103,15 @@ export default function CheckoutPage() {
   };
 
   const onSubmit = async (data: FormData) => {
+    if (belowMinimum) {
+      setError(
+        isPickup
+          ? t('checkout.belowMinPickup', { amount: minRequired.toFixed(2) })
+          : t('checkout.belowMinDelivery', { amount: minRequired.toFixed(2) }),
+      );
+      return;
+    }
+
     setSubmitting(true);
     setError('');
 
@@ -286,12 +315,20 @@ export default function CheckoutPage() {
                   )}
                 </Box>
 
+                {belowMinimum && (
+                  <Alert severity="warning">
+                    {isPickup
+                      ? t('checkout.belowMinPickup', { amount: minRequired.toFixed(2) })
+                      : t('checkout.belowMinDelivery', { amount: minRequired.toFixed(2) })}
+                  </Alert>
+                )}
+
                 <Button
                   type="submit"
                   variant="contained"
                   size="large"
                   fullWidth
-                  disabled={submitting}
+                  disabled={submitting || belowMinimum}
                   sx={{ mt: 1, minHeight: 52 }}
                 >
                   {submitting ? t('checkout.processing') : t('checkout.placeOrder')}
@@ -317,7 +354,7 @@ export default function CheckoutPage() {
               </Box>
             ))}
             <Divider sx={{ my: 2 }} />
-            {couponResult?.valid && (
+            {(couponResult?.valid || shippingFee > 0) && (
               <>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                   <Typography variant="body2" color="text.secondary">
@@ -325,15 +362,32 @@ export default function CheckoutPage() {
                   </Typography>
                   <Typography variant="body2">₪{subtotal.toFixed(2)}</Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2" color="success.main">
-                    {t('checkout.discount')} ({couponResult.discountPercent}%)
-                  </Typography>
-                  <Typography variant="body2" color="success.main">
-                    -₪{couponResult.discountAmount.toFixed(2)}
-                  </Typography>
-                </Box>
+                {couponResult?.valid && (
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant="body2" color="success.main">
+                      {t('checkout.discount')} ({couponResult.discountPercent}%)
+                    </Typography>
+                    <Typography variant="body2" color="success.main">
+                      -₪{couponResult.discountAmount.toFixed(2)}
+                    </Typography>
+                  </Box>
+                )}
+                {shippingFee > 0 && (
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      {t('checkout.shippingFee')}
+                    </Typography>
+                    <Typography variant="body2">₪{shippingFee.toFixed(2)}</Typography>
+                  </Box>
+                )}
               </>
+            )}
+            {minRequired > 0 && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                {isPickup
+                  ? t('checkout.minPickupHint', { amount: minRequired.toFixed(2) })
+                  : t('checkout.minDeliveryHint', { amount: minRequired.toFixed(2) })}
+              </Typography>
             )}
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>

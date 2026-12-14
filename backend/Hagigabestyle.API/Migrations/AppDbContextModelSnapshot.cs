@@ -204,6 +204,9 @@ namespace Hagigabestyle.API.Migrations
                     b.Property<string>("ShippingAddress")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("ShippingFee")
+                        .HasColumnType("numeric");
+
                     b.Property<string>("ShippingMethod")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -798,8 +801,17 @@ namespace Hagigabestyle.API.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("DeliveryFee")
+                        .HasColumnType("numeric");
+
                     b.Property<bool>("IsMaintenanceMode")
                         .HasColumnType("boolean");
+
+                    b.Property<decimal>("MinDeliveryOrderAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("MinPickupOrderAmount")
+                        .HasColumnType("numeric");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

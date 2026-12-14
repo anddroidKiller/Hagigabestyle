@@ -12,6 +12,7 @@ public class Order
     public decimal SubtotalAmount { get; set; }
     public decimal DiscountAmount { get; set; }
     public string? CouponCode { get; set; }
+    public decimal ShippingFee { get; set; }
     public decimal TotalAmount { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public string? TranzilaTransactionId { get; set; }

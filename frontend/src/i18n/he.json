@@ -98,7 +98,12 @@
     "couponApplied": "הקופון תקף!",
     "couponInvalid": "קופון לא תקף",
     "subtotal": "סכום ביניים",
-    "discount": "הנחה"
+    "discount": "הנחה",
+    "shippingFee": "דמי משלוח",
+    "minDeliveryHint": "מינימום להזמנה במשלוח: ₪{{amount}}",
+    "minPickupHint": "מינימום להזמנה באיסוף עצמי: ₪{{amount}}",
+    "belowMinDelivery": "סכום מינימלי להזמנה במשלוח: ₪{{amount}}",
+    "belowMinPickup": "סכום מינימלי להזמנה באיסוף עצמי: ₪{{amount}}"
   },
   "store": {
     "address": "שלום הגליל 8, נהריה",
@@ -227,7 +232,18 @@
     "editOrder": "ערוך הזמנה",
     "orderUpdated": "ההזמנה עודכנה בהצלחה",
     "orderMustHaveItems": "ההזמנה חייבת לכלול לפחות פריט אחד",
-    "managePromotion": "פופאפ מבצע"
+    "managePromotion": "פופאפ מבצע",
+    "checkoutSettingsNav": "הגדרות תשלום",
+    "checkoutSettingsTitle": "הגדרות תשלום ומשלוח",
+    "checkoutSettingsSubtitle": "מינימום הזמנה ודמי משלוח — נשמרים מיד ומשפיעים על דף התשלום והזמנות חדשות.",
+    "checkoutSettingsDeliverySection": "משלוח ואיסוף",
+    "minDeliveryOrderAmount": "מינימום מחיר להזמנה במשלוח (₪)",
+    "minDeliveryOrderAmountHelp": "לא כולל דמי משלוח. נבדק על הסכום אחרי הנחת קופון.",
+    "deliveryFee": "מחיר משלוח (₪)",
+    "deliveryFeeHelp": "מתווסף אוטומטית לסכום ההזמנה במשלוח עד הבית.",
+    "minPickupOrderAmount": "מינימום מחיר להזמנה באיסוף עצמי (₪)",
+    "minPickupOrderAmountHelp": "נבדק על הסכום אחרי הנחת קופון.",
+    "checkoutSettingsSaved": "הגדרות התשלום נשמרו"
   },
   "promo": {
     "newsletterTitle": "הצטרפו לרשימת התפוצה",

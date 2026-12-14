@@ -237,10 +237,11 @@ public class EmailService
                         </tbody>
                     </table>
 
-                    {(order.DiscountAmount > 0 ? $"""
+                    {(order.DiscountAmount > 0 || order.ShippingFee > 0 ? $"""
                     <div style="text-align:right;margin:12px 0;padding:12px;background:#f9f7f2;border-radius:8px;direction:rtl;">
                         <p style="margin:4px 0;color:#666;">סכום ביניים: ₪{order.SubtotalAmount:F2}</p>
-                        <p style="margin:4px 0;color:#2e7d32;">הנחה ({order.CouponCode}): -₪{order.DiscountAmount:F2}</p>
+                        {(order.DiscountAmount > 0 ? $"""<p style="margin:4px 0;color:#2e7d32;">הנחה ({order.CouponCode}): -₪{order.DiscountAmount:F2}</p>""" : "")}
+                        {(order.ShippingFee > 0 ? $"""<p style="margin:4px 0;color:#666;">משלוח: ₪{order.ShippingFee:F2}</p>""" : "")}
                     </div>
                     """ : "")}
                     <!-- Total -->

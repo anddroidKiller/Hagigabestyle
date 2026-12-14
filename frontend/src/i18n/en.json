@@ -98,7 +98,12 @@
     "couponApplied": "Coupon applied!",
     "couponInvalid": "Invalid coupon",
     "subtotal": "Subtotal",
-    "discount": "Discount"
+    "discount": "Discount",
+    "shippingFee": "Delivery fee",
+    "minDeliveryHint": "Minimum order for delivery: ₪{{amount}}",
+    "minPickupHint": "Minimum order for pickup: ₪{{amount}}",
+    "belowMinDelivery": "Minimum order amount for delivery: ₪{{amount}}",
+    "belowMinPickup": "Minimum order amount for pickup: ₪{{amount}}"
   },
   "store": {
     "address": "Shlom HaGalil 8, Nahariya",
@@ -227,7 +232,18 @@
     "editOrder": "Edit order",
     "orderUpdated": "Order updated successfully",
     "orderMustHaveItems": "Order must contain at least one item",
-    "managePromotion": "Promotion popup"
+    "managePromotion": "Promotion popup",
+    "checkoutSettingsNav": "Checkout settings",
+    "checkoutSettingsTitle": "Checkout & delivery",
+    "checkoutSettingsSubtitle": "Minimum order amounts and delivery fee apply to the checkout page and new orders.",
+    "checkoutSettingsDeliverySection": "Delivery & pickup",
+    "minDeliveryOrderAmount": "Minimum order for delivery (₪)",
+    "minDeliveryOrderAmountHelp": "Excludes delivery fee. Checked on merchandise total after coupon.",
+    "deliveryFee": "Delivery fee (₪)",
+    "deliveryFeeHelp": "Added automatically to delivery orders.",
+    "minPickupOrderAmount": "Minimum order for pickup (₪)",
+    "minPickupOrderAmountHelp": "Checked on merchandise total after coupon.",
+    "checkoutSettingsSaved": "Checkout settings saved"
   },
   "promo": {
     "newsletterTitle": "Join our mailing list",

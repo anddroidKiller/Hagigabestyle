@@ -63,7 +63,26 @@ public class OrderService
             couponToMark = resolved.Coupon;
         }
 
-        var totalAmount = subtotalAmount - discountAmount;
+        var merchandiseTotal = subtotalAmount - discountAmount;
+
+        var settings = await _db.SiteSettings.FirstOrDefaultAsync(s => s.Id == 1);
+        var minDelivery = settings?.MinDeliveryOrderAmount ?? 0;
+        var deliveryFee = settings?.DeliveryFee ?? 0;
+        var minPickup = settings?.MinPickupOrderAmount ?? 0;
+
+        decimal shippingFee = 0;
+        if (dto.ShippingMethod == ShippingMethod.Delivery)
+        {
+            if (minDelivery > 0 && merchandiseTotal < minDelivery)
+                throw new ArgumentException($"סכום מינימלי להזמנה במשלוח: ₪{minDelivery:F2}");
+            shippingFee = deliveryFee;
+        }
+        else if (minPickup > 0 && merchandiseTotal < minPickup)
+        {
+            throw new ArgumentException($"סכום מינימלי להזמנה באיסוף עצמי: ₪{minPickup:F2}");
+        }
+
+        var totalAmount = merchandiseTotal + shippingFee;
 
         var order = new Order
         {
@@ -77,6 +96,7 @@ public class OrderService
             SubtotalAmount = subtotalAmount,
             DiscountAmount = discountAmount,
             CouponCode = couponCode,
+            ShippingFee = shippingFee,
             TotalAmount = totalAmount,
             Status = OrderStatus.Pending,
             OrderItems = orderItems
@@ -165,10 +185,16 @@ public class OrderService
             });
         }
 
+        var settings = await _db.SiteSettings.FirstOrDefaultAsync(s => s.Id == 1);
+        var deliveryFee = settings?.DeliveryFee ?? 0;
+        var shippingFee = dto.ShippingMethod == ShippingMethod.Delivery ? deliveryFee : 0m;
+        var merchandiseTotal = totalAmount - order.DiscountAmount;
+
         _db.OrderItems.RemoveRange(order.OrderItems);
         order.OrderItems = newItems;
         order.SubtotalAmount = totalAmount;
-        order.TotalAmount = totalAmount - order.DiscountAmount;
+        order.ShippingFee = shippingFee;
+        order.TotalAmount = merchandiseTotal + shippingFee;
         order.ShippingMethod = dto.ShippingMethod;
         order.ShippingAddress = dto.ShippingMethod == ShippingMethod.Pickup ? null : dto.ShippingAddress;
         order.City = dto.ShippingMethod == ShippingMethod.Pickup ? null : dto.City;
@@ -294,6 +320,7 @@ public class OrderService
         SubtotalAmount = o.SubtotalAmount,
         DiscountAmount = o.DiscountAmount,
         CouponCode = o.CouponCode,
+        ShippingFee = o.ShippingFee,
         TotalAmount = o.TotalAmount,
         Status = o.Status.ToString(),
         PaymentReference = o.TranzilaTransactionId,

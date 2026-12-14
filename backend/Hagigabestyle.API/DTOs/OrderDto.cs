@@ -14,6 +14,7 @@ public class OrderDto
     public decimal SubtotalAmount { get; set; }
     public decimal DiscountAmount { get; set; }
     public string? CouponCode { get; set; }
+    public decimal ShippingFee { get; set; }
     public decimal TotalAmount { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? PaymentReference { get; set; }

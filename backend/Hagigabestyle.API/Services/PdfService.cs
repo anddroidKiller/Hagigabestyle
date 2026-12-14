@@ -135,6 +135,14 @@ public class PdfService
                         {
                             r.AutoItem().PaddingLeft(20).Column(totalCol =>
                             {
+                                if (order.ShippingFee > 0)
+                                {
+                                    totalCol.Item().Row(tr =>
+                                    {
+                                        tr.AutoItem().Width(100).Text("משלוח:").FontSize(11);
+                                        tr.AutoItem().Text($"₪{order.ShippingFee:F2}").FontSize(11);
+                                    });
+                                }
                                 totalCol.Item().Row(tr =>
                                 {
                                     tr.AutoItem().Width(100).Text("סה״כ לפני מע״מ:").FontSize(11);

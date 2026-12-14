@@ -95,6 +95,7 @@ export interface OrderDto {
   subtotalAmount: number;
   discountAmount: number;
   couponCode?: string;
+  shippingFee: number;
   totalAmount: number;
   status: string;
   paymentReference?: string;
@@ -156,7 +157,16 @@ export interface LoginResult {
 
 export interface SiteSettingsDto {
   isMaintenanceMode: boolean;
+  minDeliveryOrderAmount: number;
+  deliveryFee: number;
+  minPickupOrderAmount: number;
   updatedAt: string;
+}
+
+export interface UpdateCheckoutSettingsDto {
+  minDeliveryOrderAmount: number;
+  deliveryFee: number;
+  minPickupOrderAmount: number;
 }
 
 export interface OrderStatusHistoryDto {
@@ -321,6 +331,8 @@ export const adminApi = {
   getSiteSettings: () => api.get<SiteSettingsDto>('/admin/site-settings').then(r => r.data),
   setMaintenance: (isMaintenanceMode: boolean) =>
     api.put<SiteSettingsDto>('/admin/site-settings/maintenance', { isMaintenanceMode }).then(r => r.data),
+  updateCheckoutSettings: (dto: UpdateCheckoutSettingsDto) =>
+    api.put<SiteSettingsDto>('/admin/site-settings/checkout', dto).then(r => r.data),
 
   getPromotionPopup: () => api.get<PromotionPopupDto>('/admin/promotion-popup').then((r) => r.data),
   updatePromotionPopup: (dto: UpdatePromotionPopupDto) =>

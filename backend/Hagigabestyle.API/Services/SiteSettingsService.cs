@@ -14,11 +14,7 @@ public class SiteSettingsService
     public async Task<SiteSettingsDto> GetAsync()
     {
         var row = await EnsureRowAsync();
-        return new SiteSettingsDto
-        {
-            IsMaintenanceMode = row.IsMaintenanceMode,
-            UpdatedAt = row.UpdatedAt,
-        };
+        return MapToDto(row);
     }
 
     public async Task<SiteSettingsDto> SetMaintenanceAsync(bool enabled)
@@ -27,12 +23,33 @@ public class SiteSettingsService
         row.IsMaintenanceMode = enabled;
         row.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
-        return new SiteSettingsDto
-        {
-            IsMaintenanceMode = row.IsMaintenanceMode,
-            UpdatedAt = row.UpdatedAt,
-        };
+        return MapToDto(row);
     }
+
+    public async Task<SiteSettingsDto> SetCheckoutSettingsAsync(UpdateCheckoutSettingsDto dto)
+    {
+        if (dto.MinDeliveryOrderAmount < 0 || dto.DeliveryFee < 0 || dto.MinPickupOrderAmount < 0)
+            throw new ArgumentException("סכומי משלוח ומינימום לא יכולים להיות שליליים.");
+
+        var row = await EnsureRowAsync();
+        row.MinDeliveryOrderAmount = dto.MinDeliveryOrderAmount;
+        row.DeliveryFee = dto.DeliveryFee;
+        row.MinPickupOrderAmount = dto.MinPickupOrderAmount;
+        row.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return MapToDto(row);
+    }
+
+    public async Task<SiteSettings> GetRowAsync() => await EnsureRowAsync();
+
+    private static SiteSettingsDto MapToDto(SiteSettings row) => new()
+    {
+        IsMaintenanceMode = row.IsMaintenanceMode,
+        MinDeliveryOrderAmount = row.MinDeliveryOrderAmount,
+        DeliveryFee = row.DeliveryFee,
+        MinPickupOrderAmount = row.MinPickupOrderAmount,
+        UpdatedAt = row.UpdatedAt,
+    };
 
     private async Task<SiteSettings> EnsureRowAsync()
     {

@@ -281,6 +281,20 @@ public class AdminController : ControllerBase
     }
 
     [Authorize(Roles = "Admin")]
+    [HttpPut("site-settings/checkout")]
+    public async Task<ActionResult<SiteSettingsDto>> SetCheckoutSettings([FromBody] UpdateCheckoutSettingsDto dto)
+    {
+        try
+        {
+            return await _siteSettingsService.SetCheckoutSettingsAsync(dto);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
     [HttpGet("promotion-popup")]
     public async Task<ActionResult<PromotionPopupDto>> GetPromotionPopup()
     {

@@ -33,6 +33,7 @@ import AdminPackagesPage from './pages/admin/AdminPackagesPage';
 import AdminOrdersPage from './pages/admin/AdminOrdersPage';
 import AdminInventoryPage from './pages/admin/AdminInventoryPage';
 import AdminPromotionPopupPage from './pages/admin/AdminPromotionPopupPage';
+import AdminCheckoutSettingsPage from './pages/admin/AdminCheckoutSettingsPage';
 
 const rtlCache = createCache({
   key: 'muirtl',
@@ -97,6 +98,7 @@ export default function App() {
               <Route path="packages" element={<AdminPackagesPage />} />
               <Route path="orders" element={<AdminOrdersPage />} />
               <Route path="promotion" element={<AdminPromotionPopupPage />} />
+              <Route path="checkout-settings" element={<AdminCheckoutSettingsPage />} />
             </Route>
 
             {customerRoutes}
