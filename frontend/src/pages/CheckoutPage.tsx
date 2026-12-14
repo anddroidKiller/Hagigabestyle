@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
@@ -28,6 +28,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { items, totalPrice, clearCart } = useCartStore();
   const [submitting, setSubmitting] = useState(false);
+  const leavingPage = useRef(false);
   const [error, setError] = useState('');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('Delivery');
   const [couponInput, setCouponInput] = useState('');
@@ -105,8 +106,8 @@ export default function CheckoutPage() {
       const result = await ordersApi.create(orderDto);
 
       if (result.paymentUrl) {
-        // Skip React re-render (spinner) — navigate immediately to Hyp
-        window.location.replace(result.paymentUrl);
+        leavingPage.current = true;
+        window.location.href = result.paymentUrl;
         return;
       }
 
@@ -116,7 +117,7 @@ export default function CheckoutPage() {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? t('common.error'));
     } finally {
-      setSubmitting(false);
+      if (!leavingPage.current) setSubmitting(false);
     }
   };
 
