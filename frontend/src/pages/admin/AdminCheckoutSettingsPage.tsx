@@ -48,7 +48,7 @@ export default function AdminCheckoutSettingsPage() {
       label={label}
       type="number"
       fullWidth
-      inputProps={{ min: 0, step: 0.01 }}
+      slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
       helperText={helper}
       value={form![key]}
       onChange={(e) => {
