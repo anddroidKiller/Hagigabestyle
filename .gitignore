@@ -31,6 +31,9 @@ obj/
 .env.*
 !.env.example
 
+# Local API secrets (copy from appsettings.Development.local.json.example)
+backend/Hagigabestyle.API/appsettings.Development.local.json
+
 # Logs
 logs/
 *.log

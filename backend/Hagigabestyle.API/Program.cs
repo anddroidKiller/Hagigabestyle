@@ -9,6 +9,11 @@ using Hagigabestyle.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddJsonFile("appsettings.Development.local.json", optional: true, reloadOnChange: true);
+}
+
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext()
@@ -83,6 +88,10 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<PackageService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddSingleton<TranzilaService>();
+builder.Services.AddHttpClient<HypPayService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<PdfService>();
 builder.Services.AddScoped<SiteSettingsService>();

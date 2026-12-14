@@ -6,7 +6,7 @@ E-commerce store for disposable event products and party packages.
 
 - **Backend**: .NET 10 Web API, Entity Framework Core, PostgreSQL
 - **Frontend**: React 18, TypeScript, Vite, MUI v5
-- **Payment**: Tranzila (Israeli payment gateway)
+- **Payment**: Hyp Pay (default) or Tranzila (Israeli payment gateways)
 - **Languages**: Hebrew (default, RTL) + English
 
 ## Prerequisites
@@ -92,7 +92,8 @@ Hagigabestyle/
 - `GET /api/packages` - List packages
 - `GET /api/packages/:id` - Package detail
 - `POST /api/orders` - Create order
-- `POST /api/payments/tranzila-callback` - Payment webhook
+- `GET /api/payments/hyp-return` - Hyp Pay success redirect (verify + redirect to storefront)
+- `POST /api/payments/tranzila-callback` - Tranzila payment webhook
 
 ### Admin (JWT)
 - `POST /api/admin/login` - Authenticate
@@ -101,9 +102,49 @@ Hagigabestyle/
 - `GET /api/admin/orders` - List orders
 - `PUT /api/admin/orders/:id/status` - Update order status
 
-## Tranzila Setup
+## Hyp Pay Setup (recommended)
 
-Update `appsettings.json` with your Tranzila credentials:
+1. Get your terminal number (`Masof`), API `Key`, and `PassP` from Hyp (see [Hyp Pay docs](https://developers.hyp.co.il/pay/getting-started/prerequisites-and-initial-setup)).
+2. In the **Hyp Pay portal**, set the **success page URL** to your public API endpoint:
+   `https://YOUR_API_HOST/api/payments/hyp-return`
+3. Set secrets via **environment variables** (Railway/production) or locally via **User Secrets** / `appsettings.Development.local.json` (see `appsettings.Development.local.json.example`). Do not commit `Masof`, `Key`, or `PassP` in `appsettings.json`.
+
+   Production env vars: `HypPay__Masof`, `HypPay__Key`, `HypPay__PassP`, `HypPay__FrontendBaseUrl`, `Jwt__Key`.
+
+   Local User Secrets example:
+
+   ```bash
+   cd backend/Hagigabestyle.API
+   dotnet user-secrets set "HypPay:Masof" "your_terminal"
+   dotnet user-secrets set "HypPay:Key" "your_key"
+   dotnet user-secrets set "HypPay:PassP" "your_passp"
+   dotnet user-secrets set "HypPay:FrontendBaseUrl" "http://localhost:5173"
+   dotnet user-secrets set "Jwt:Key" "your-local-jwt-key-at-least-32-chars"
+   ```
+
+4. Non-secret defaults in `appsettings.json`:
+
+```json
+{
+  "Payments": {
+    "Provider": "Hyp"
+  },
+  "HypPay": {
+    "Masof": "",
+    "Key": "",
+    "PassP": "",
+    "PageLang": "HEB",
+    "BaseUrl": "https://pay.hyp.co.il/p/",
+    "FrontendBaseUrl": "https://www.hagigabestyle.co.il"
+  }
+}
+```
+
+Checkout flow: the customer completes the cart → the API signs a Hyp payment page → the browser redirects to `pay.hyp.co.il` → after payment, Hyp redirects to `hyp-return`, the API verifies the transaction, marks the order **Paid**, and sends the customer to `/order-confirmation/{orderId}?payment=success`.
+
+## Tranzila Setup (legacy)
+
+Set `"Payments": { "Provider": "Tranzila" }` and configure:
 
 ```json
 {

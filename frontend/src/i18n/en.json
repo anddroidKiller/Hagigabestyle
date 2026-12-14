@@ -117,6 +117,10 @@
     "thankYou": "Thank you for your order",
     "orderNumber": "Order Number",
     "redirectingToPayment": "Redirecting to payment...",
+    "paymentSuccessTitle": "Payment successful!",
+    "paymentSuccessMessage": "Thank you! Your payment was confirmed and your order is being processed.",
+    "paymentFailedTitle": "Payment not completed",
+    "paymentFailedMessage": "Your payment was not confirmed. You can try again or contact us for help.",
     "backToHome": "Back to Home"
   },
   "admin": {

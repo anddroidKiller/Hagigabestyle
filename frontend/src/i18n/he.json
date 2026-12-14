@@ -117,6 +117,10 @@
     "thankYou": "תודה על הזמנתך",
     "orderNumber": "מספר הזמנה",
     "redirectingToPayment": "מעביר לדף התשלום...",
+    "paymentSuccessTitle": "התשלום בוצע בהצלחה!",
+    "paymentSuccessMessage": "תודה! התשלום אושר וההזמנה בתהליך.",
+    "paymentFailedTitle": "התשלום לא הושלם",
+    "paymentFailedMessage": "התשלום לא אושר. אפשר לנסות שוב או ליצור איתנו קשר.",
     "backToHome": "חזרה לדף הבית"
   },
   "admin": {

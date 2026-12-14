@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import {
   Container, Typography, Box, Button, TextField, Paper, Divider, Alert, Grid,
-  ToggleButton, ToggleButtonGroup,
+  ToggleButton, ToggleButtonGroup, CircularProgress,
 } from '@mui/material';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import StorefrontIcon from '@mui/icons-material/Storefront';
@@ -28,6 +28,9 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { items, totalPrice, clearCart } = useCartStore();
   const [submitting, setSubmitting] = useState(false);
+  const [redirectingToPayment, setRedirectingToPayment] = useState(false);
+  /** Zustand clears sync; React state does not — ref blocks empty-cart redirect for one frame. */
+  const checkoutInProgressRef = useRef(false);
   const [error, setError] = useState('');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('Delivery');
   const [couponInput, setCouponInput] = useState('');
@@ -39,8 +42,19 @@ export default function CheckoutPage() {
   const customerEmail = watch('customerEmail');
   const subtotal = totalPrice();
 
-  if (items.length === 0) {
+  if (items.length === 0 && !checkoutInProgressRef.current && !redirectingToPayment) {
     return <Navigate to="/cart" />;
+  }
+
+  if (redirectingToPayment || checkoutInProgressRef.current) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 10, textAlign: 'center' }}>
+        <CircularProgress />
+        <Typography variant="body1" color="text.secondary" sx={{ mt: 2 }}>
+          {t('orderConfirmation.redirectingToPayment')}
+        </Typography>
+      </Container>
+    );
   }
 
   const isPickup = shippingMethod === 'Pickup';
@@ -103,15 +117,18 @@ export default function CheckoutPage() {
       };
 
       const result = await ordersApi.create(orderDto);
-      clearCart();
 
       if (result.paymentUrl) {
-        navigate(`/order-confirmation/${result.orderId}`, {
-          state: { paymentUrl: result.paymentUrl, totalAmount: result.totalAmount },
-        });
-      } else {
-        navigate(`/order-confirmation/${result.orderId}`);
+        checkoutInProgressRef.current = true;
+        setRedirectingToPayment(true);
+        // Keep cart until return from Hyp (cleared on order confirmation)
+        window.location.assign(result.paymentUrl);
+        return;
       }
+
+      checkoutInProgressRef.current = true;
+      clearCart();
+      navigate(`/order-confirmation/${result.orderId}`);
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? t('common.error'));

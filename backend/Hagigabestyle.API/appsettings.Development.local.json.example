@@ -1,0 +1,15 @@
+{
+  "Jwt": {
+    "Key": "your-local-jwt-signing-key-at-least-32-characters"
+  },
+  "HypPay": {
+    "Masof": "your_hyp_terminal",
+    "Key": "your_hyp_api_key",
+    "PassP": "your_hyp_passp",
+    "FrontendBaseUrl": "http://localhost:5173"
+  },
+  "Email": {
+    "SmtpUser": "",
+    "SmtpPassword": ""
+  }
+}

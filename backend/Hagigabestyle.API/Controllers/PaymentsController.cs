@@ -9,13 +9,22 @@ namespace Hagigabestyle.API.Controllers;
 public class PaymentsController : ControllerBase
 {
     private readonly TranzilaService _tranzilaService;
+    private readonly HypPayService _hypPayService;
     private readonly OrderService _orderService;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<PaymentsController> _logger;
 
-    public PaymentsController(TranzilaService tranzilaService, OrderService orderService, ILogger<PaymentsController> logger)
+    public PaymentsController(
+        TranzilaService tranzilaService,
+        HypPayService hypPayService,
+        OrderService orderService,
+        IConfiguration configuration,
+        ILogger<PaymentsController> logger)
     {
         _tranzilaService = tranzilaService;
+        _hypPayService = hypPayService;
         _orderService = orderService;
+        _configuration = configuration;
         _logger = logger;
     }
 
@@ -41,5 +50,36 @@ public class PaymentsController : ControllerBase
         }
 
         return Ok();
+    }
+
+    /// <summary>
+    /// Success URL target after Hyp Pay checkout. Verifies the transaction server-side and redirects to the storefront.
+    /// Configure this URL in the Hyp Pay portal (e.g. https://your-api-host/api/payments/hyp-return).
+    /// </summary>
+    [HttpGet("hyp-return")]
+    public async Task<IActionResult> HypReturn(CancellationToken cancellationToken)
+    {
+        var query = Request.QueryString.Value?.TrimStart('?') ?? "";
+        _logger.LogInformation("Hyp payment return received: {Query}", query);
+
+        var redirectParams = HypPayService.ParseQueryString(query);
+        redirectParams.TryGetValue("Order", out var orderIdStr);
+        int.TryParse(orderIdStr, out var orderId);
+
+        var frontendBase = (_configuration["HypPay:FrontendBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
+        var fallbackPath = orderId > 0 ? $"/order-confirmation/{orderId}" : "/";
+
+        var paymentClaimedSuccess = redirectParams.GetValueOrDefault("CCode") == "0";
+        var verified = paymentClaimedSuccess && await _hypPayService.VerifyPaymentRedirectAsync(query, cancellationToken);
+
+        if (orderId > 0 && verified)
+        {
+            redirectParams.TryGetValue("Id", out var hypTransactionId);
+            await _orderService.RecordSuccessfulPaymentAsync(
+                orderId, hypTransactionId, "system:hyp", "Hyp Pay");
+        }
+
+        var paymentQuery = verified ? "success" : "failed";
+        return Redirect($"{frontendBase}{fallbackPath}?payment={paymentQuery}");
     }
 }

@@ -206,6 +206,38 @@ public class OrderService
         return true;
     }
 
+    /// <summary>Marks a pending order as paid after a verified gateway callback (stores gateway transaction id).</summary>
+    public async Task<bool> RecordSuccessfulPaymentAsync(int id, string? gatewayTransactionId, string username, string fullName)
+    {
+        var order = await _db.Orders.FindAsync(id);
+        if (order == null) return false;
+
+        if (!string.IsNullOrEmpty(gatewayTransactionId))
+            order.TranzilaTransactionId = gatewayTransactionId;
+
+        if (order.Status == OrderStatus.Paid)
+        {
+            await _db.SaveChangesAsync();
+            return true;
+        }
+
+        var oldStatus = order.Status;
+        order.Status = OrderStatus.Paid;
+
+        _db.OrderStatusHistories.Add(new OrderStatusHistory
+        {
+            OrderId = order.Id,
+            OldStatus = oldStatus,
+            NewStatus = OrderStatus.Paid,
+            ChangedByUsername = username,
+            ChangedByFullName = fullName,
+            ChangedAt = DateTime.UtcNow,
+        });
+
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<List<OrderStatusHistoryDto>> GetStatusHistoryAsync(int orderId)
     {
         return await _db.OrderStatusHistories
