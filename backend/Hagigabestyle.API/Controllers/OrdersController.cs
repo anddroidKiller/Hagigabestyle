@@ -45,14 +45,7 @@ public class OrdersController : ControllerBase
         }
         else
         {
-            result.PaymentUrl = await _hypPayService.CreatePaymentPageUrlAsync(
-                result.OrderId,
-                result.TotalAmount,
-                dto.CustomerName,
-                dto.CustomerEmail,
-                dto.CustomerPhone,
-                dto.ShippingAddress,
-                dto.City);
+            result.PaymentUrl = $"/api/payments/hyp-go/{result.OrderId}";
         }
 
         return Ok(result);

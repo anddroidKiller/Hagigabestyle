@@ -64,6 +64,36 @@ public class PaymentsController : ControllerBase
     }
 
     /// <summary>
+    /// Server-side redirect to Hyp Pay checkout page.
+    /// The browser navigates here (not directly to Hyp) so the payment page loads as a clean browser navigation.
+    /// </summary>
+    [HttpGet("hyp-go/{orderId}")]
+    public async Task<IActionResult> HypGo(int orderId, CancellationToken cancellationToken)
+    {
+        var order = await _orderService.GetByIdAsync(orderId);
+        if (order == null)
+            return NotFound();
+
+        if (order.Status == nameof(Models.OrderStatus.Paid))
+        {
+            var frontendBase = (_configuration["HypPay:FrontendBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
+            return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=success");
+        }
+
+        var paymentUrl = await _hypPayService.CreatePaymentPageUrlAsync(
+            orderId,
+            order.TotalAmount,
+            order.CustomerName,
+            order.CustomerEmail,
+            order.CustomerPhone,
+            order.ShippingAddress,
+            order.City,
+            cancellationToken);
+
+        return Redirect(paymentUrl);
+    }
+
+    /// <summary>
     /// Success URL target after Hyp Pay checkout. Verifies the transaction server-side and redirects to the storefront.
     /// Configure this URL in the Hyp Pay portal (e.g. https://your-api-host/api/payments/hyp-return).
     /// </summary>
