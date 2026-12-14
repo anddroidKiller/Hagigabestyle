@@ -71,13 +71,13 @@ export default function AdminLayout() {
 
   const navItems = [
     { label: t('admin.dashboard'), path: '/admin/dashboard', icon: <DashboardIcon /> },
+    { label: t('admin.checkoutSettingsNav'), path: '/admin/checkout-settings', icon: <TuneIcon /> },
     { label: t('admin.manageCategories'), path: '/admin/categories', icon: <CategoryIcon /> },
     { label: t('admin.manageProducts'), path: '/admin/products', icon: <InventoryIcon /> },
     { label: t('admin.manageInventory'), path: '/admin/inventory', icon: <Inventory2Icon /> },
     { label: t('admin.managePackages'), path: '/admin/packages', icon: <CardGiftcardIcon /> },
     { label: t('admin.manageOrders'), path: '/admin/orders', icon: <ShoppingBagIcon /> },
     { label: t('admin.managePromotion'), path: '/admin/promotion', icon: <CampaignIcon /> },
-    { label: t('admin.checkoutSettingsNav'), path: '/admin/checkout-settings', icon: <TuneIcon /> },
   ];
 
   const drawerContent = (
@@ -111,7 +111,7 @@ export default function AdminLayout() {
           variant="temporary"
           open={mobileOpen}
           onClose={() => setMobileOpen(false)}
-          sx={{ '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
+          sx={{ '& .MuiDrawer-paper': { width: DRAWER_WIDTH, overflowY: 'auto' } }}
         >
           {drawerContent}
         </Drawer>
@@ -120,7 +120,12 @@ export default function AdminLayout() {
           variant="permanent"
           sx={{
             width: DRAWER_WIDTH,
-            '& .MuiDrawer-paper': { width: DRAWER_WIDTH, borderRight: '1px solid', borderColor: 'divider' },
+            '& .MuiDrawer-paper': {
+              width: DRAWER_WIDTH,
+              borderRight: '1px solid',
+              borderColor: 'divider',
+              overflowY: 'auto',
+            },
           }}
         >
           {drawerContent}
