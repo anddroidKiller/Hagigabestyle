@@ -172,6 +172,7 @@ public class EmailService
         var itemRows = string.Join("", order.Items.Select(item =>
             $"""
             <tr>
+                <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;direction:ltr;font-family:monospace;color:#888;font-size:12px;">{(item.Barcode ?? "—")}</td>
                 <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right;direction:rtl;">{item.NameHe}</td>
                 <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;">{item.Quantity}</td>
                 <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;">₪{item.UnitPrice:F2}</td>
@@ -224,6 +225,7 @@ public class EmailService
                     <table style="width:100%;border-collapse:collapse;margin:20px 0;direction:rtl;">
                         <thead>
                             <tr style="background:#f9f7f2;">
+                                <th style="padding:10px 12px;text-align:center;font-weight:600;">ברקוד</th>
                                 <th style="padding:10px 12px;text-align:right;font-weight:600;">פריט</th>
                                 <th style="padding:10px 12px;text-align:center;font-weight:600;">כמות</th>
                                 <th style="padding:10px 12px;text-align:center;font-weight:600;">מחיר</th>

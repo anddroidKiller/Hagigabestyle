@@ -149,6 +149,11 @@ export default function OrderConfirmationPage() {
               sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75, gap: 2 }}
             >
               <Typography variant="body2">
+                {item.barcode && (
+                  <Typography component="span" variant="body2" sx={{ color: 'text.secondary', fontFamily: 'monospace', mr: 0.75 }}>
+                    {item.barcode}
+                  </Typography>
+                )}
                 {getName(item)} × {item.quantity}
               </Typography>
               <Typography variant="body2" sx={{ fontWeight: 600, flexShrink: 0 }}>

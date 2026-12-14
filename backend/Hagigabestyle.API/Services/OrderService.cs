@@ -303,6 +303,7 @@ public class OrderService
         {
             ProductId = oi.ProductId,
             PackageId = oi.PackageId,
+            Barcode = oi.Product?.Barcode,
             NameHe = oi.Product?.NameHe ?? oi.Package?.NameHe ?? "",
             NameEn = oi.Product?.NameEn ?? oi.Package?.NameEn ?? "",
             Quantity = oi.Quantity,

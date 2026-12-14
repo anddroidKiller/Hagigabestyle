@@ -106,6 +106,7 @@ export interface OrderDto {
 export interface OrderItemDto {
   productId?: number;
   packageId?: number;
+  barcode?: string;
   nameHe: string;
   nameEn: string;
   quantity: number;

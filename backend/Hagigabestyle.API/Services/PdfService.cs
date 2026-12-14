@@ -97,6 +97,7 @@ public class PdfService
                             table.ColumnsDefinition(cols =>
                             {
                                 cols.ConstantColumn(40);   // #
+                                cols.RelativeColumn(1.5f); // Barcode
                                 cols.RelativeColumn(3);    // Item name
                                 cols.RelativeColumn(1);    // Qty
                                 cols.RelativeColumn(1.2f); // Unit price
@@ -107,6 +108,7 @@ public class PdfService
                             table.Header(h =>
                             {
                                 h.Cell().Background("#f5f0e0").Padding(6).Text("#").Bold().FontSize(10);
+                                h.Cell().Background("#f5f0e0").Padding(6).Text("ברקוד").Bold().FontSize(10);
                                 h.Cell().Background("#f5f0e0").Padding(6).Text("פריט").Bold().FontSize(10);
                                 h.Cell().Background("#f5f0e0").Padding(6).AlignCenter().Text("כמות").Bold().FontSize(10);
                                 h.Cell().Background("#f5f0e0").Padding(6).AlignLeft().Text("מחיר יחידה").Bold().FontSize(10);
@@ -118,6 +120,7 @@ public class PdfService
                                 var item = order.Items[i];
                                 var bg = i % 2 == 1 ? "#fafafa" : "#fff";
                                 table.Cell().Background(bg).Padding(6).Text($"{i + 1}").FontSize(10);
+                                table.Cell().Background(bg).Padding(6).Text(item.Barcode ?? "—").FontSize(9).FontColor("#666");
                                 table.Cell().Background(bg).Padding(6).Text(item.NameHe).FontSize(10);
                                 table.Cell().Background(bg).Padding(6).AlignCenter().Text($"{item.Quantity}").FontSize(10);
                                 table.Cell().Background(bg).Padding(6).AlignLeft().Text($"₪{item.UnitPrice:F2}").FontSize(10);

@@ -26,6 +26,7 @@ public class OrderItemDto
 {
     public int? ProductId { get; set; }
     public int? PackageId { get; set; }
+    public string? Barcode { get; set; }
     public string NameHe { get; set; } = string.Empty;
     public string NameEn { get; set; } = string.Empty;
     public int Quantity { get; set; }
