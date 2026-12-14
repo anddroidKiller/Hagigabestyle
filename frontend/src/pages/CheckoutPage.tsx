@@ -108,6 +108,7 @@ export default function CheckoutPage() {
       if (result.paymentUrl) {
         leavingPage.current = true;
         window.location.href = result.paymentUrl;
+        return;
       }
 
       clearCart();
