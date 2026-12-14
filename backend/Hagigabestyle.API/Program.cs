@@ -143,16 +143,7 @@ var app = builder.Build();
         }
     }
 
-    if (!db.AdminUsers.Any())
-    {
-        db.AdminUsers.Add(new Hagigabestyle.API.Models.AdminUser
-        {
-            Username = "admin",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
-            FullName = "מנהל המערכת"
-        });
-        db.SaveChanges();
-    }
+    EnsureAdminFromConfiguration(db, app.Configuration);
 
     if (app.Environment.IsDevelopment())
         app.MapOpenApi();
@@ -195,3 +186,67 @@ Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [STARTUP] Hagigabestyle API — Se
 Console.Out.Flush();
 Log.Information("App starting on port {Port}", port);
 app.Run($"http://0.0.0.0:{port}");
+
+static void EnsureAdminFromConfiguration(AppDbContext db, IConfiguration config)
+{
+    var username = config["Admin:Username"]?.Trim();
+    var password = config["Admin:Password"];
+    var fullName = config["Admin:FullName"]?.Trim();
+
+    if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
+    {
+        if (!db.AdminUsers.Any())
+            Log.Warning("No admin users in database. Set Admin__Username and Admin__Password (env vars or local secrets).");
+        return;
+    }
+
+    fullName = string.IsNullOrWhiteSpace(fullName) ? "מנהל המערכת" : fullName;
+
+    var user = db.AdminUsers.FirstOrDefault(u => u.Username == username);
+    if (user == null)
+    {
+        if (db.AdminUsers.Any())
+        {
+            Log.Warning(
+                "Admin user {Username} not found; other admin accounts exist — password not changed. Set Admin__Username to match an existing user or manage users in the database.",
+                username);
+            return;
+        }
+
+        db.AdminUsers.Add(new Hagigabestyle.API.Models.AdminUser
+        {
+            Username = username,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+            FullName = fullName
+        });
+        db.SaveChanges();
+        Log.Information("Created admin user {Username}.", username);
+        return;
+    }
+
+    var changed = false;
+    try
+    {
+        if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+        {
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
+            changed = true;
+            Log.Information("Updated password for admin user {Username} from configuration.", username);
+        }
+    }
+    catch (BCrypt.Net.SaltParseException)
+    {
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
+        changed = true;
+        Log.Information("Reset invalid password hash for admin user {Username}.", username);
+    }
+
+    if (user.FullName != fullName)
+    {
+        user.FullName = fullName;
+        changed = true;
+    }
+
+    if (changed)
+        db.SaveChanges();
+}

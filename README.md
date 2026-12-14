@@ -54,9 +54,18 @@ The app will start on `http://localhost:5173`.
 
 Navigate to `http://localhost:5173/admin/login`
 
-Default credentials:
-- **Username**: `admin`
-- **Password**: `admin123`
+Admin login is stored in the database; credentials are **not** committed to git. Configure them via environment variables or local secrets:
+
+- **Production (Railway):** `Admin__Username`, `Admin__Password`, optionally `Admin__FullName`
+- **Local:** copy `appsettings.Development.local.json.example` to `appsettings.Development.local.json`, or use User Secrets:
+
+  ```bash
+  cd backend/Hagigabestyle.API
+  dotnet user-secrets set "Admin:Username" "your_admin_username"
+  dotnet user-secrets set "Admin:Password" "your_strong_password"
+  ```
+
+On startup, if there is no admin user yet, one is created from config. If a user with `Admin:Username` already exists, the password is updated when `Admin:Password` in config does not match (so you can rotate the password by changing the env var and redeploying).
 
 ## Project Structure
 
@@ -109,7 +118,7 @@ Hagigabestyle/
    `https://YOUR_API_HOST/api/payments/hyp-return`
 3. Set secrets via **environment variables** (Railway/production) or locally via **User Secrets** / `appsettings.Development.local.json` (see `appsettings.Development.local.json.example`). Do not commit `Masof`, `Key`, or `PassP` in `appsettings.json`.
 
-   Production env vars: `HypPay__Masof`, `HypPay__Key`, `HypPay__PassP`, `HypPay__FrontendBaseUrl`, `Jwt__Key`.
+   Production env vars: `HypPay__Masof`, `HypPay__Key`, `HypPay__PassP`, `HypPay__FrontendBaseUrl`, `Jwt__Key`, `Admin__Username`, `Admin__Password`, `Admin__FullName` (optional).
 
    Local User Secrets example:
 
