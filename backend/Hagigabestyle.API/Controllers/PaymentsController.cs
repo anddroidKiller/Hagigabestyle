@@ -64,8 +64,9 @@ public class PaymentsController : ControllerBase
     }
 
     /// <summary>
-    /// Server-side redirect to Hyp Pay checkout page.
-    /// The browser navigates here (not directly to Hyp) so the payment page loads as a clean browser navigation.
+    /// Serves a small HTML page that redirects the browser to the Hyp Pay checkout.
+    /// Using an intermediary HTML page instead of a 302 redirect ensures the Hyp payment
+    /// page loads cleanly (some payment pages don't render properly after 302 or SPA redirects).
     /// </summary>
     [HttpGet("hyp-go/{orderId}")]
     public async Task<IActionResult> HypGo(int orderId, CancellationToken cancellationToken)
@@ -74,23 +75,64 @@ public class PaymentsController : ControllerBase
         if (order == null)
             return NotFound();
 
+        var frontendBase = (_configuration["HypPay:FrontendBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
+
         if (order.Status == nameof(Models.OrderStatus.Paid))
-        {
-            var frontendBase = (_configuration["HypPay:FrontendBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
             return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=success");
+
+        string paymentUrl;
+        try
+        {
+            paymentUrl = await _hypPayService.CreatePaymentPageUrlAsync(
+                orderId,
+                order.TotalAmount,
+                order.CustomerName,
+                order.CustomerEmail,
+                order.CustomerPhone,
+                order.ShippingAddress,
+                order.City,
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to create Hyp payment URL for order {OrderId}", orderId);
+            return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=failed");
         }
 
-        var paymentUrl = await _hypPayService.CreatePaymentPageUrlAsync(
-            orderId,
-            order.TotalAmount,
-            order.CustomerName,
-            order.CustomerEmail,
-            order.CustomerPhone,
-            order.ShippingAddress,
-            order.City,
-            cancellationToken);
+        var escapedUrl = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(paymentUrl);
+        var htmlUrl = System.Net.WebUtility.HtmlEncode(paymentUrl);
 
-        return Redirect(paymentUrl);
+        var html = $$"""
+            <!DOCTYPE html>
+            <html dir="rtl" lang="he">
+            <head>
+                <meta charset="UTF-8">
+                <meta http-equiv="refresh" content="0;url={{htmlUrl}}">
+                <title>מעבר לתשלום</title>
+                <style>
+                    body { display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0;
+                           font-family:sans-serif; background:#fafafa; color:#333; text-align:center; }
+                    .wrap { padding:40px; }
+                    .spinner { width:40px; height:40px; border:4px solid #e0e0e0; border-top-color:#c9a54e;
+                               border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 20px; }
+                    @keyframes spin { to { transform:rotate(360deg); } }
+                    a { color:#c9a54e; }
+                </style>
+            </head>
+            <body>
+                <div class="wrap">
+                    <div class="spinner"></div>
+                    <p>מעביר לדף תשלום מאובטח...</p>
+                    <noscript><p><a href="{{htmlUrl}}">לחץ כאן למעבר לתשלום</a></p></noscript>
+                </div>
+                <script>window.location.replace("{{escapedUrl}}");</script>
+            </body>
+            </html>
+            """;
+
+        Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+        Response.Headers["Pragma"] = "no-cache";
+        return Content(html, "text/html; charset=utf-8");
     }
 
     /// <summary>
