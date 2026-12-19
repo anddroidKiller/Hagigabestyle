@@ -196,7 +196,17 @@ if (!string.IsNullOrWhiteSpace(uploadsPath))
         FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsPath),
         RequestPath = "/uploads"
     });
-    Log.Information("Serving uploads from external path {Path} at /uploads", uploadsPath);
+
+    var adminImagesDir = Path.Combine(uploadsPath, "images");
+    Directory.CreateDirectory(adminImagesDir);
+    app.UseStaticFiles(new Microsoft.AspNetCore.Builder.StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(adminImagesDir),
+        RequestPath = "/images/uploads"
+    });
+    Log.Information(
+        "Serving persistent uploads from {Path} at /uploads and /images/uploads",
+        uploadsPath);
 }
 
 app.UseAuthentication();

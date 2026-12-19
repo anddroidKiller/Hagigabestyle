@@ -19,6 +19,7 @@ public class AdminController : ControllerBase
     private readonly SiteSettingsService _siteSettingsService;
     private readonly PromotionPopupService _promotionPopupService;
     private readonly IWebHostEnvironment _env;
+    private readonly IConfiguration _config;
 
     public AdminController(
         AuthService authService,
@@ -29,7 +30,8 @@ public class AdminController : ControllerBase
         PdfService pdfService,
         SiteSettingsService siteSettingsService,
         PromotionPopupService promotionPopupService,
-        IWebHostEnvironment env)
+        IWebHostEnvironment env,
+        IConfiguration config)
     {
         _authService = authService;
         _categoryService = categoryService;
@@ -40,6 +42,7 @@ public class AdminController : ControllerBase
         _siteSettingsService = siteSettingsService;
         _promotionPopupService = promotionPopupService;
         _env = env;
+        _config = config;
     }
 
     [HttpPost("login")]
@@ -103,8 +106,7 @@ public class AdminController : ControllerBase
         if (!allowed.Contains(contentType))
             return BadRequest(new { message = "סוג קובץ לא נתמך. העלה תמונת JPG, PNG, WEBP או GIF." });
 
-        var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
-        var uploadsDir = Path.Combine(webRoot, "images", "uploads");
+        var uploadsDir = UserUploadStorage.GetAdminImageUploadDirectory(_config, _env);
         Directory.CreateDirectory(uploadsDir);
 
         var ext = Path.GetExtension(file.FileName);
@@ -125,7 +127,7 @@ public class AdminController : ControllerBase
         await using (var stream = System.IO.File.Create(fullPath))
             await file.CopyToAsync(stream);
 
-        return Ok(new UploadImageResultDto { Url = $"/images/uploads/{fileName}" });
+        return Ok(new UploadImageResultDto { Url = $"{UserUploadStorage.AdminImageUrlPrefix}/{fileName}" });
     }
 
     // Products CRUD

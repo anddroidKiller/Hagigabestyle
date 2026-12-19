@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Hagigabestyle.API.Services;
 
 namespace Hagigabestyle.API.Controllers;
 
@@ -46,27 +47,9 @@ public class UploadsController : ControllerBase
         if (string.IsNullOrEmpty(ext) || !_allowedExtensions.Contains(ext))
             return BadRequest(new { error = "Unsupported file type. Allowed: jpg, jpeg, png, webp, gif" });
 
-        // Resolve target directory:
-        // 1. Env var UPLOADS_PATH (e.g. /data/uploads on Railway with a mounted volume)
-        // 2. fallback to wwwroot/uploads/products (lost on each Railway redeploy unless a volume is mounted there)
-        var configuredRoot = _config["UploadsPath"]
-            ?? Environment.GetEnvironmentVariable("UPLOADS_PATH");
-
-        string baseDir;
-        string urlPrefix;
-        if (!string.IsNullOrWhiteSpace(configuredRoot))
-        {
-            baseDir = Path.Combine(configuredRoot, "products");
-            urlPrefix = "/uploads/products";
-        }
-        else
-        {
-            var webroot = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-            baseDir = Path.Combine(webroot, "uploads", "products");
-            urlPrefix = "/uploads/products";
-        }
-
+        var baseDir = UserUploadStorage.GetProductUploadDirectory(_config, _env);
         Directory.CreateDirectory(baseDir);
+        var urlPrefix = UserUploadStorage.ProductUrlPrefix;
 
         var fileName = $"{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
         var fullPath = Path.Combine(baseDir, fileName);
