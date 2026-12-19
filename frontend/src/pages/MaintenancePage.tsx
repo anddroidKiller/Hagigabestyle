@@ -1,6 +1,7 @@
 import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { useTranslation } from 'react-i18next';
+import Seo from '../components/Seo';
 
 const float = keyframes`
   0%, 100% { transform: translateY(0); }
@@ -43,6 +44,12 @@ export default function MaintenancePage() {
         `,
       }}
     >
+      <Seo
+        title={t('seo.maintenanceTitle')}
+        description={t('maintenance.subtitle')}
+        path="/"
+        noIndex
+      />
       <Box
         aria-hidden
         sx={{

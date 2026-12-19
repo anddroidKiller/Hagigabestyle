@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Card, CardMedia, CardContent, CardActions, Typography, Button, Box, Chip, IconButton,
@@ -26,7 +26,6 @@ export default function ProductCard({ product }: Props) {
   const { t } = useTranslation();
   const { getName, getDescription } = useLocalized();
   const description = getDescription(product);
-  const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const cartItem = useCartStore((s) =>
@@ -35,10 +34,14 @@ export default function ProductCard({ product }: Props) {
   const cartQty = cartItem?.quantity ?? 0;
   const cartLineId = cartItem?.id;
 
-  const stopPropagation = (e: React.MouseEvent) => e.stopPropagation();
+  const stopPropagation = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     addItem({
       productId: product.id,
       nameHe: product.nameHe,
@@ -51,11 +54,13 @@ export default function ProductCard({ product }: Props) {
 
   const handleIncrease = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (cartLineId) updateQuantity(cartLineId, cartQty + 1);
   };
 
   const handleDecrease = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (cartLineId) updateQuantity(cartLineId, cartQty - 1);
   };
 
@@ -64,6 +69,8 @@ export default function ProductCard({ product }: Props) {
 
   return (
     <Card
+      component={Link}
+      to={`/product/${product.id}`}
       sx={{
         height: '100%',
         display: 'flex',
@@ -72,6 +79,8 @@ export default function ProductCard({ product }: Props) {
         position: 'relative',
         overflow: 'hidden',
         borderRadius: 3,
+        textDecoration: 'none',
+        color: 'inherit',
         transition: 'transform 0.2s ease',
         '&:hover': { transform: 'translateY(-2px)' },
         ...(isHot && {
@@ -84,7 +93,6 @@ export default function ProductCard({ product }: Props) {
           animation: `${hotPulse} 2.4s ease-in-out infinite`,
         }),
       }}
-      onClick={() => navigate(`/product/${product.id}`)}
     >
       <CardMedia
         component="div"
@@ -94,13 +102,18 @@ export default function ProductCard({ product }: Props) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundImage: product.imageUrl ? `url(${product.imageUrl})` : 'none',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {!product.imageUrl && (
+        {product.imageUrl ? (
+          <Box
+            component="img"
+            src={product.imageUrl}
+            alt={getName(product)}
+            sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        ) : (
           <Typography variant="h3" sx={{ opacity: 0.2 }}>
             🎉
           </Typography>

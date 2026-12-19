@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card, CardMedia, CardContent, CardActions, Typography, Button, Box, Chip, IconButton } from '@mui/material';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
@@ -16,7 +16,6 @@ interface Props {
 export default function PackageCard({ pkg }: Props) {
   const { t } = useTranslation();
   const { getName } = useLocalized();
-  const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const cartItem = useCartStore((s) =>
@@ -25,10 +24,14 @@ export default function PackageCard({ pkg }: Props) {
   const cartQty = cartItem?.quantity ?? 0;
   const cartLineId = cartItem?.id;
 
-  const stopPropagation = (e: React.MouseEvent) => e.stopPropagation();
+  const stopPropagation = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     addItem({
       packageId: pkg.id,
       nameHe: pkg.nameHe,
@@ -41,16 +44,20 @@ export default function PackageCard({ pkg }: Props) {
 
   const handleIncrease = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (cartLineId) updateQuantity(cartLineId, cartQty + 1);
   };
 
   const handleDecrease = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (cartLineId) updateQuantity(cartLineId, cartQty - 1);
   };
 
   return (
     <Card
+      component={Link}
+      to={`/package/${pkg.id}`}
       sx={{
         height: '100%',
         display: 'flex',
@@ -58,8 +65,9 @@ export default function PackageCard({ pkg }: Props) {
         cursor: 'pointer',
         border: '2px solid',
         borderColor: 'primary.light',
+        textDecoration: 'none',
+        color: 'inherit',
       }}
-      onClick={() => navigate(`/package/${pkg.id}`)}
     >
       <CardMedia
         component="div"
@@ -69,13 +77,18 @@ export default function PackageCard({ pkg }: Props) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundImage: pkg.imageUrl ? `url(${pkg.imageUrl})` : 'none',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {!pkg.imageUrl && (
+        {pkg.imageUrl ? (
+          <Box
+            component="img"
+            src={pkg.imageUrl}
+            alt={getName(pkg)}
+            sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        ) : (
           <Typography variant="h2" sx={{ opacity: 0.3 }}>
             🎁
           </Typography>

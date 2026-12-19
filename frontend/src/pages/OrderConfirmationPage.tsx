@@ -11,6 +11,8 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { ordersApi, OrderDto } from '../services/api';
 import { useCartStore } from '../store/cartStore';
 import { useLocalized } from '../hooks/useLocalized';
+import Seo from '../components/Seo';
+import PhoneNumber from '../components/PhoneNumber';
 
 export default function OrderConfirmationPage() {
   const { id } = useParams<{ id: string }>();
@@ -62,6 +64,12 @@ export default function OrderConfirmationPage() {
 
   return (
     <Container maxWidth="sm" sx={{ py: 8, textAlign: 'center' }}>
+      <Seo
+        title={t('seo.orderTitle')}
+        description={t('orderConfirmation.thankYou')}
+        path={id ? `/order-confirmation/${id}` : '/order-confirmation'}
+        noIndex
+      />
       <CheckCircleIcon sx={{ fontSize: 80, color: 'success.main' }} />
 
       <Typography variant="h4" sx={{ mt: 2, fontWeight: 700 }}>
@@ -101,7 +109,7 @@ export default function OrderConfirmationPage() {
             <strong>{t('checkout.customerName')}:</strong> {order.customerName}
           </Typography>
           <Typography variant="body2" sx={{ mt: 0.5 }}>
-            <strong>{t('checkout.customerPhone')}:</strong> {order.customerPhone}
+            <strong>{t('checkout.customerPhone')}:</strong> <PhoneNumber value={order.customerPhone} />
           </Typography>
           {order.customerEmail && (
             <Typography variant="body2" sx={{ mt: 0.5 }}>

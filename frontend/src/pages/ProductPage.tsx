@@ -11,6 +11,8 @@ import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { productsApi, ProductDto } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import { useCartStore } from '../store/cartStore';
+import Seo from '../components/Seo';
+import { SITE_URL, absoluteUrl, breadcrumbJsonLd, truncate } from '../utils/seo';
 
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
@@ -58,12 +60,50 @@ export default function ProductPage() {
   if (!product) {
     return (
       <Container sx={{ py: 10, textAlign: 'center' }}>
+        <Seo
+          title={t('seo.productTitle', { name: t('common.noResults'), category: t('common.products') })}
+          description={t('common.noResults')}
+          path={id ? `/product/${id}` : '/'}
+          noIndex
+        />
         <Typography>{t('common.noResults')}</Typography>
       </Container>
     );
   }
 
   const outOfStock = product.stockQuantity <= 0;
+  const productName = getName(product);
+  const categoryName = getCategoryName(product);
+  const productDescription = getDescription(product) || t('seo.productFallbackDescription', {
+    name: productName,
+    category: categoryName,
+    price: product.price.toFixed(2),
+  });
+  const productJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: productName,
+      description: productDescription,
+      image: absoluteUrl(product.imageUrl),
+      sku: product.barcode || String(product.id),
+      brand: { '@type': 'Brand', name: 'חגיגה בסטייל' },
+      offers: {
+        '@type': 'Offer',
+        url: `${SITE_URL}/product/${product.id}`,
+        priceCurrency: 'ILS',
+        price: product.price.toFixed(2),
+        availability: outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+      },
+    },
+    breadcrumbJsonLd([
+      { name: t('common.home'), path: '/' },
+      { name: t('common.categories'), path: '/categories' },
+      { name: categoryName, path: `/category/${product.categoryId}` },
+      { name: productName, path: `/product/${product.id}` },
+    ]),
+  ];
 
   const handleAddToCart = () => {
     addItem({
@@ -86,6 +126,15 @@ export default function ProductPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Seo
+        title={t('seo.productTitle', { name: productName, category: categoryName })}
+        description={truncate(productDescription)}
+        path={`/product/${product.id}`}
+        image={product.imageUrl}
+        type="product"
+        noIndex={!product.isActive}
+        jsonLd={productJsonLd}
+      />
       <Breadcrumbs sx={{ mb: 3 }}>
         <Typography component={Link} to="/" color="inherit" sx={{ textDecoration: 'none' }}>
           {t('common.home')}
@@ -111,12 +160,17 @@ export default function ProductPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundImage: activeImage ? `url(${activeImage})` : 'none',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
+              overflow: 'hidden',
             }}
           >
-            {!activeImage && (
+            {activeImage ? (
+              <Box
+                component="img"
+                src={activeImage}
+                alt={productName}
+                sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            ) : (
               <Typography variant="h1" sx={{ opacity: 0.15 }}>🎉</Typography>
             )}
           </Box>
@@ -162,7 +216,7 @@ export default function ProductPage() {
                   >
                     <img
                       src={url}
-                      alt=""
+                      alt={productName}
                       style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     />
                   </Box>
@@ -173,8 +227,8 @@ export default function ProductPage() {
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
-            {getName(product)}
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
+            {productName}
           </Typography>
 
           {getDescription(product) && (

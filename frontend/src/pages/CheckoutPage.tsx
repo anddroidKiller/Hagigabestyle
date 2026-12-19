@@ -15,6 +15,8 @@ import { useCartStore } from '../store/cartStore';
 import {
   ordersApi, couponsApi, siteSettingsApi, CreateOrderDto, ShippingMethod, ValidateCouponResult, SiteSettingsDto,
 } from '../services/api';
+import Seo from '../components/Seo';
+import PhoneNumber from '../components/PhoneNumber';
 
 interface FormData {
   customerName: string;
@@ -152,6 +154,7 @@ export default function CheckoutPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
+      <Seo title={t('seo.checkoutTitle')} description={t('checkout.title')} path="/checkout" noIndex />
       <Typography variant="h4" sx={{ mb: 4, fontWeight: 700 }}>
         {t('checkout.title')}
       </Typography>
@@ -252,7 +255,9 @@ export default function CheckoutPage() {
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, opacity: 0.95 }}>
                       <PhoneIcon fontSize="small" />
-                      <Typography variant="body2">{t('store.phone')}</Typography>
+                      <Typography variant="body2">
+                        <PhoneNumber value={t('store.phone')} href={`tel:${t('store.phone')}`} />
+                      </Typography>
                     </Box>
                   </Paper>
                 ) : (

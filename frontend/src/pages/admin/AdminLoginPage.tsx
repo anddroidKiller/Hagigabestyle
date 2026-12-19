@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Container, Typography, TextField, Button, Paper, Alert, Box } from '@mui/material';
 import { adminApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import Seo from '../../components/Seo';
 
 export default function AdminLoginPage() {
   const { t } = useTranslation();
@@ -32,6 +33,7 @@ export default function AdminLoginPage() {
 
   return (
     <Container maxWidth="xs" sx={{ py: 10 }}>
+      <Seo title={t('seo.adminTitle')} description={t('seo.adminTitle')} path="/admin/login" noIndex />
       <Paper sx={{ p: 4, borderRadius: 3 }}>
         <Typography variant="h5" align="center" sx={{ mb: 3, fontWeight: 700 }}>
           {t('common.admin')} - {t('common.login')}

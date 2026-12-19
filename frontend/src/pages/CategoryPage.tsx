@@ -7,6 +7,8 @@ import {
 import { categoriesApi, productsApi, CategoryDto, ProductDto } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import ProductCard from '../components/ProductCard';
+import Seo from '../components/Seo';
+import { breadcrumbJsonLd } from '../utils/seo';
 
 export default function CategoryPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,8 +37,22 @@ export default function CategoryPage() {
     );
   }
 
+  const categoryName = category ? getName(category) : '';
+
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Seo
+        title={category ? t('seo.categoryTitle', { name: categoryName }) : t('seo.categoriesTitle')}
+        description={category ? t('seo.categoryDescription', { name: categoryName }) : t('seo.categoriesDescription')}
+        path={id ? `/category/${id}` : '/categories'}
+        image={category?.imageUrl}
+        noIndex={!category}
+        jsonLd={category ? breadcrumbJsonLd([
+          { name: t('common.home'), path: '/' },
+          { name: t('common.categories'), path: '/categories' },
+          { name: categoryName, path: `/category/${category.id}` },
+        ]) : null}
+      />
       <Breadcrumbs sx={{ mb: 3 }}>
         <Typography component={Link} to="/" color="inherit" sx={{ textDecoration: 'none' }}>
           {t('common.home')}
@@ -47,9 +63,14 @@ export default function CategoryPage() {
         <Typography color="text.primary">{category && getName(category)}</Typography>
       </Breadcrumbs>
 
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 700 }}>
-        {category && getName(category)}
+      <Typography variant="h4" component="h1" sx={{ mb: 2, fontWeight: 700 }}>
+        {categoryName}
       </Typography>
+      {category && (
+        <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 760, lineHeight: 1.7 }}>
+          {t('seo.categoryDescription', { name: categoryName })}
+        </Typography>
+      )}
 
       {products.length === 0 ? (
         <Typography color="text.secondary">{t('common.noResults')}</Typography>

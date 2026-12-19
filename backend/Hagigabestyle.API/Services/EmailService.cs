@@ -210,7 +210,7 @@ public class EmailService
                             </tr>
                             <tr>
                                 <td style="padding:4px 0;color:#888;text-align:right;">טלפון:</td>
-                                <td style="padding:4px 0;text-align:right;">{order.CustomerPhone}</td>
+                                <td style="padding:4px 0;text-align:right;"><span dir="ltr" style="unicode-bidi:isolate;display:inline-block;">{order.CustomerPhone}</span></td>
                             </tr>
                             {(string.IsNullOrEmpty(order.ShippingAddress) ? "" : $"""
                             <tr>

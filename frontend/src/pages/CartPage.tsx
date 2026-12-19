@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { useCartStore } from '../store/cartStore';
 import { useLocalized } from '../hooks/useLocalized';
+import Seo from '../components/Seo';
 
 export default function CartPage() {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <Container maxWidth="sm" sx={{ py: 10, textAlign: 'center' }}>
+        <Seo title={t('seo.cartTitle')} description={t('cart.empty')} path="/cart" noIndex />
         <ShoppingCartIcon sx={{ fontSize: 80, color: 'text.secondary', opacity: 0.3 }} />
         <Typography variant="h5" sx={{ mt: 2 }}>
           {t('cart.empty')}
@@ -37,6 +39,7 @@ export default function CartPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
+      <Seo title={t('seo.cartTitle')} description={t('cart.title')} path="/cart" noIndex />
       <Typography variant="h4" sx={{ mb: 4, fontWeight: 700 }}>
         {t('cart.title')}
       </Typography>

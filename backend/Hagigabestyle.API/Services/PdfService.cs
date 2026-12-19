@@ -46,7 +46,13 @@ public class PdfService
                                 if (!string.IsNullOrEmpty(bizAddress))
                                     left.Item().Text(bizAddress).FontSize(9).FontColor("#666");
                                 if (!string.IsNullOrEmpty(bizPhone))
-                                    left.Item().Text($"טלפון: {bizPhone}").FontSize(9).FontColor("#666");
+                                {
+                                    left.Item().Text(text =>
+                                    {
+                                        text.Span("טלפון: ").FontSize(9).FontColor("#666");
+                                        text.Span($"\u200E{bizPhone}").FontSize(9).FontColor("#666").DirectionFromLeftToRight();
+                                    });
+                                }
                                 if (!string.IsNullOrEmpty(bizTaxId))
                                     left.Item().Text($"ח.פ / עוסק מורשה: {bizTaxId}").FontSize(9).FontColor("#666");
                             });
@@ -77,7 +83,11 @@ public class PdfService
                                 r.RelativeItem().Column(c =>
                                 {
                                     c.Item().Text($"שם: {order.CustomerName}");
-                                    c.Item().Text($"טלפון: {order.CustomerPhone}");
+                                    c.Item().Text(text =>
+                                    {
+                                        text.Span("טלפון: ");
+                                        text.Span($"\u200E{order.CustomerPhone}").DirectionFromLeftToRight();
+                                    });
                                 });
                                 r.RelativeItem().Column(c =>
                                 {

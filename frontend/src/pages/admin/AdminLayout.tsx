@@ -21,6 +21,7 @@ import TuneIcon from '@mui/icons-material/Tune';
 import { useAuthStore } from '../../store/authStore';
 import { useSiteSettingsStore } from '../../store/siteSettingsStore';
 import { adminApi } from '../../services/api';
+import Seo from '../../components/Seo';
 
 const DRAWER_WIDTH = 260;
 
@@ -105,6 +106,7 @@ export default function AdminLayout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <Seo title={t('seo.adminTitle')} description={t('seo.adminTitle')} path="/admin" noIndex />
       {/* Sidebar */}
       {isMobile ? (
         <Drawer

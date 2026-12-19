@@ -12,6 +12,8 @@ import { categoriesApi, packagesApi, productsApi, CategoryDto, PackageDto, Produ
 import { useLocalized } from '../hooks/useLocalized';
 import PackageCard from '../components/PackageCard';
 import ProductCard from '../components/ProductCard';
+import Seo from '../components/Seo';
+import { localBusinessJsonLd } from '../utils/seo';
 export default function HomePage() {
   const { t, i18n } = useTranslation();
   const { getName } = useLocalized();
@@ -46,6 +48,12 @@ export default function HomePage() {
 
   return (
     <>
+      <Seo
+        title={t('seo.homeTitle')}
+        description={t('seo.homeDescription')}
+        path="/"
+        jsonLd={localBusinessJsonLd()}
+      />
       {/* Hero Banner */}
       <Box
         sx={{
@@ -70,6 +78,15 @@ export default function HomePage() {
       </Box>
 
       <Container maxWidth="lg" sx={{ py: 6 }}>
+        <Box sx={{ mb: 5, textAlign: 'center' }}>
+          <Typography variant="h3" component="h1" sx={{ fontWeight: 700, mb: 1.5 }}>
+            {t('home.heroTitle')}
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 760, mx: 'auto', lineHeight: 1.7 }}>
+            {t('home.heroSubtitle')}
+          </Typography>
+        </Box>
+
         {/* All Categories — wrap to additional rows when needed */}
         <Box sx={{ mb: 8 }}>
           <Box
@@ -99,11 +116,17 @@ export default function HomePage() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundImage: cat.imageUrl ? `url(${cat.imageUrl})` : 'none',
-                    backgroundSize: 'cover',
+                    overflow: 'hidden',
                   }}
                 >
-                  {!cat.imageUrl && (
+                  {cat.imageUrl ? (
+                    <Box
+                      component="img"
+                      src={cat.imageUrl}
+                      alt={getName(cat)}
+                      sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  ) : (
                     <Typography variant="h3" sx={{ opacity: 0.3 }}>🎊</Typography>
                   )}
                 </CardMedia>

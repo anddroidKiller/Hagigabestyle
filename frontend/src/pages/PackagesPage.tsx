@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Container, Typography, Grid, CircularProgress, Box } from '@mui/material';
 import { packagesApi, PackageDto } from '../services/api';
 import PackageCard from '../components/PackageCard';
+import Seo from '../components/Seo';
+import { breadcrumbJsonLd } from '../utils/seo';
 
 export default function PackagesPage() {
   const { t } = useTranslation();
@@ -23,8 +25,20 @@ export default function PackagesPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 700 }}>
+      <Seo
+        title={t('seo.packagesTitle')}
+        description={t('seo.packagesDescription')}
+        path="/packages"
+        jsonLd={breadcrumbJsonLd([
+          { name: t('common.home'), path: '/' },
+          { name: t('common.packages'), path: '/packages' },
+        ])}
+      />
+      <Typography variant="h4" component="h1" sx={{ mb: 2, fontWeight: 700 }}>
         {t('common.packages')}
+      </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 760, lineHeight: 1.7 }}>
+        {t('seo.packagesDescription')}
       </Typography>
 
       {packages.length === 0 ? (

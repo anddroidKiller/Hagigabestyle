@@ -22,6 +22,7 @@ import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import SearchResultsPage from './pages/SearchResultsPage';
+import AboutPage from './pages/AboutPage';
 import MaintenancePage from './pages/MaintenancePage';
 
 import AdminLoginPage from './pages/admin/AdminLoginPage';
@@ -76,6 +77,7 @@ export default function App() {
       <Route path="/product/:id" element={<ProductPage />} />
       <Route path="/packages" element={<PackagesPage />} />
       <Route path="/package/:id" element={<PackageDetailPage />} />
+      <Route path="/about" element={<AboutPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/order-confirmation/:id" element={<OrderConfirmationPage />} />

@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
@@ -98,6 +99,14 @@ builder.Services.AddScoped<PdfService>();
 builder.Services.AddScoped<SiteSettingsService>();
 builder.Services.AddScoped<CouponService>();
 builder.Services.AddScoped<PromotionPopupService>();
+builder.Services.AddScoped<SeoService>();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Controllers + JSON
 builder.Services.AddControllers()
@@ -149,6 +158,19 @@ var app = builder.Build();
         app.MapOpenApi();
 }
 
+app.UseForwardedHeaders();
+app.Use(async (context, next) =>
+{
+    var host = context.Request.Host.Host;
+    if (string.Equals(host, "hagigabestyle.co.il", StringComparison.OrdinalIgnoreCase))
+    {
+        var target = $"https://www.hagigabestyle.co.il{context.Request.Path}{context.Request.QueryString}";
+        context.Response.Redirect(target, permanent: true);
+        return;
+    }
+
+    await next();
+});
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("AllowFrontend");
 app.UseSerilogRequestLogging(options =>
@@ -156,8 +178,9 @@ app.UseSerilogRequestLogging(options =>
     options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
 });
 
-// Static files must come before auth/routing
-app.UseDefaultFiles();
+// Static files must come before auth/routing.
+// Do not use default files: "/" must go through the SEO fallback so crawlers
+// receive a unique title, description, canonical URL and structured data.
 app.UseStaticFiles();
 
 // Serve user-uploaded files from a configurable path (e.g. Railway volume mount).
@@ -179,7 +202,11 @@ if (!string.IsNullOrWhiteSpace(uploadsPath))
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapFallbackToFile("index.html");
+app.MapGet("/index.html", () => Results.Redirect("/", permanent: true));
+app.MapFallback(async (HttpContext context, SeoService seo) =>
+{
+    await seo.WriteSpaHtmlAsync(context);
+});
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
 Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [STARTUP] Hagigabestyle API — Serilog + stdout. Port {port}");

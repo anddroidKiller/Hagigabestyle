@@ -16,6 +16,7 @@ import { useSiteSettingsStore } from '../store/siteSettingsStore';
 import ContactFabs from './ContactFabs';
 import PromotionPopup from './PromotionPopup';
 import ProductSearchBar from './ProductSearchBar';
+import PhoneNumber from './PhoneNumber';
 
 export default function Layout() {
   const { t, i18n } = useTranslation();
@@ -39,6 +40,7 @@ export default function Layout() {
     { label: t('common.home'), path: '/' },
     { label: t('common.categories'), path: '/categories' },
     { label: t('common.packages'), path: '/packages' },
+    { label: t('common.about'), path: '/about' },
   ];
 
   return (
@@ -220,6 +222,49 @@ export default function Layout() {
         }}
       >
         <Container maxWidth="lg">
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr 1fr' },
+              gap: 3,
+              mb: 3,
+            }}
+          >
+            <Box>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+                {t('common.appName')}
+              </Typography>
+              <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.7 }}>
+                {t('home.footerBlurb')}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography sx={{ fontWeight: 700, mb: 1 }}>{t('about.detailsTitle')}</Typography>
+              <Typography variant="body2" sx={{ opacity: 0.85 }}>{t('store.address')}</Typography>
+              <Typography variant="body2" sx={{ opacity: 0.85 }}>{t('store.hours')}</Typography>
+              <Typography variant="body2" sx={{ opacity: 0.85 }}>
+                <PhoneNumber value={t('store.phone')} href={`tel:${t('store.phone')}`} />
+              </Typography>
+              <Typography variant="body2" sx={{ opacity: 0.85 }}>
+                <Box component="a" href={`mailto:${t('store.email')}`} sx={{ color: 'inherit' }}>
+                  {t('store.email')}
+                </Box>
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+              {navItems.map((item) => (
+                <Typography
+                  key={item.path}
+                  component={Link}
+                  to={item.path}
+                  variant="body2"
+                  sx={{ color: 'inherit', textDecoration: 'none', opacity: 0.9 }}
+                >
+                  {item.label}
+                </Typography>
+              ))}
+            </Box>
+          </Box>
           <Typography variant="body2" align="center" sx={{ opacity: 0.8 }}>
             © {new Date().getFullYear()} {t('common.appName')}. All rights reserved.
           </Typography>

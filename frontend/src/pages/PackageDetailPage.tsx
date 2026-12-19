@@ -12,6 +12,8 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import { packagesApi, PackageDto } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import { useCartStore } from '../store/cartStore';
+import Seo from '../components/Seo';
+import { SITE_URL, absoluteUrl, breadcrumbJsonLd, truncate } from '../utils/seo';
 
 export default function PackageDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -45,10 +47,22 @@ export default function PackageDetailPage() {
   if (!pkg) {
     return (
       <Container sx={{ py: 10, textAlign: 'center' }}>
+        <Seo
+          title={t('seo.packageTitle', { name: t('common.noResults') })}
+          description={t('common.noResults')}
+          path={id ? `/package/${id}` : '/packages'}
+          noIndex
+        />
         <Typography>{t('common.noResults')}</Typography>
       </Container>
     );
   }
+
+  const packageName = getName(pkg);
+  const packageDescription = getDescription(pkg) || t('seo.packageFallbackDescription', {
+    name: packageName,
+    price: pkg.price.toFixed(2),
+  });
 
   const handleAddToCart = () => {
     addItem({
@@ -71,6 +85,38 @@ export default function PackageDetailPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Seo
+        title={t('seo.packageTitle', { name: packageName })}
+        description={truncate(packageDescription)}
+        path={`/package/${pkg.id}`}
+        image={pkg.imageUrl}
+        type="product"
+        noIndex={!pkg.isActive}
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: packageName,
+            description: packageDescription,
+            image: absoluteUrl(pkg.imageUrl),
+            sku: `package-${pkg.id}`,
+            brand: { '@type': 'Brand', name: 'חגיגה בסטייל' },
+            offers: {
+              '@type': 'Offer',
+              url: `${SITE_URL}/package/${pkg.id}`,
+              priceCurrency: 'ILS',
+              price: pkg.price.toFixed(2),
+              availability: 'https://schema.org/InStock',
+              itemCondition: 'https://schema.org/NewCondition',
+            },
+          },
+          breadcrumbJsonLd([
+            { name: t('common.home'), path: '/' },
+            { name: t('common.packages'), path: '/packages' },
+            { name: packageName, path: `/package/${pkg.id}` },
+          ]),
+        ]}
+      />
       <Breadcrumbs sx={{ mb: 3 }}>
         <Typography component={Link} to="/" color="inherit" sx={{ textDecoration: 'none' }}>
           {t('common.home')}
@@ -91,20 +137,25 @@ export default function PackageDetailPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundImage: pkg.imageUrl ? `url(${pkg.imageUrl})` : 'none',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
+              overflow: 'hidden',
             }}
           >
-            {!pkg.imageUrl && (
+            {pkg.imageUrl ? (
+              <Box
+                component="img"
+                src={pkg.imageUrl}
+                alt={packageName}
+                sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            ) : (
               <Typography variant="h1" sx={{ opacity: 0.15 }}>🎁</Typography>
             )}
           </Box>
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
-            {getName(pkg)}
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
+            {packageName}
           </Typography>
 
           {pkg.discount > 0 && (

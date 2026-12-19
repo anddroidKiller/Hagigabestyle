@@ -5,7 +5,7 @@ export function useLocalized() {
   const isHebrew = i18n.language === 'he';
 
   const getName = (item: { nameHe: string; nameEn: string }) =>
-    isHebrew ? item.nameHe : item.nameEn;
+    isHebrew ? (item.nameHe || item.nameEn) : (item.nameEn || item.nameHe);
 
   const getDescription = (item: { descriptionHe?: string; descriptionEn?: string }) => {
     const he = item.descriptionHe?.trim();
@@ -15,7 +15,7 @@ export function useLocalized() {
   };
 
   const getCategoryName = (item: { categoryNameHe: string; categoryNameEn: string }) =>
-    isHebrew ? item.categoryNameHe : item.categoryNameEn;
+    isHebrew ? (item.categoryNameHe || item.categoryNameEn) : (item.categoryNameEn || item.categoryNameHe);
 
   const getProductName = (item: { productNameHe: string; productNameEn: string }) =>
     isHebrew ? item.productNameHe : item.productNameEn;

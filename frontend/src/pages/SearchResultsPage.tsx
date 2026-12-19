@@ -5,6 +5,7 @@ import { Box, Container, Typography, Grid, CircularProgress, Breadcrumbs, Link }
 import { productsApi, ProductDto } from '../services/api';
 import ProductCard from '../components/ProductCard';
 import ProductSearchBar from '../components/ProductSearchBar';
+import Seo from '../components/Seo';
 
 const RESULT_LIMIT = 60;
 
@@ -30,6 +31,12 @@ export default function SearchResultsPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Seo
+        title={t('seo.searchTitle')}
+        description={t('seo.searchDescription')}
+        path="/search"
+        noIndex
+      />
       <Breadcrumbs sx={{ mb: 2 }}>
         <Link component={RouterLink} to="/" color="inherit" underline="hover">
           {t('common.home')}
@@ -42,7 +49,7 @@ export default function SearchResultsPage() {
       </Box>
 
       {q ? (
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 3 }}>
           {t('search.resultsFor', { query: q })}
         </Typography>
       ) : (

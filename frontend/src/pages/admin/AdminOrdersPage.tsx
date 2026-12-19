@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import PrintIcon from '@mui/icons-material/Print';
 import ReceiptIcon from '@mui/icons-material/Receipt';
+import PhoneNumber from '../../components/PhoneNumber';
 import DescriptionIcon from '@mui/icons-material/Description';
 import HistoryIcon from '@mui/icons-material/History';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -256,7 +257,7 @@ export default function AdminOrdersPage() {
         <h1>חגיגה בסטייל</h1>
         <h2>הזמנה #${selectedOrder.id}</h2>
         <p class="info"><strong>שם:</strong> ${selectedOrder.customerName}</p>
-        <p class="info"><strong>טלפון:</strong> ${selectedOrder.customerPhone}</p>
+        <p class="info"><strong>טלפון:</strong> <span dir="ltr" style="unicode-bidi:isolate;display:inline-block;">${selectedOrder.customerPhone}</span></p>
         ${selectedOrder.customerEmail ? `<p class="info"><strong>אימייל:</strong> ${selectedOrder.customerEmail}</p>` : ''}
         ${selectedOrder.shippingAddress ? `<p class="info"><strong>כתובת:</strong> ${selectedOrder.shippingAddress}, ${selectedOrder.city || ''}</p>` : ''}
         <p class="info"><strong>תאריך:</strong> ${new Date(selectedOrder.createdAt).toLocaleDateString('he-IL')}</p>
@@ -328,7 +329,7 @@ export default function AdminOrdersPage() {
               <TableRow key={o.id} hover sx={{ cursor: 'pointer' }} onClick={() => openStatusDialog(o)}>
                 <TableCell>{o.id}</TableCell>
                 <TableCell>{o.customerName}</TableCell>
-                <TableCell>{o.customerPhone}</TableCell>
+                <TableCell><PhoneNumber value={o.customerPhone} /></TableCell>
                 <TableCell>₪{o.totalAmount.toFixed(2)}</TableCell>
                 <TableCell>
                   <Chip
@@ -390,7 +391,7 @@ export default function AdminOrdersPage() {
           {selectedOrder && !editMode && (
             <Box sx={{ mt: 1 }} ref={printRef}>
               <Typography><strong>{t('checkout.customerName')}:</strong> {selectedOrder.customerName}</Typography>
-              <Typography><strong>{t('checkout.customerPhone')}:</strong> {selectedOrder.customerPhone}</Typography>
+              <Typography><strong>{t('checkout.customerPhone')}:</strong> <PhoneNumber value={selectedOrder.customerPhone} /></Typography>
               {selectedOrder.customerEmail && <Typography><strong>{t('checkout.customerEmail')}:</strong> {selectedOrder.customerEmail}</Typography>}
               <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
                 <strong>{t('checkout.shippingMethod')}:</strong>
