@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Typography, Button, Box, Paper, Stack,
@@ -16,6 +16,12 @@ import { adminApi, ProductDto, CategoryDto } from "../../services/api";
 import ProductBarcodeCaptureDialog from "../../components/admin/ProductBarcodeCaptureDialog";
 import ProductAddWizardDialog from "../../components/admin/ProductAddWizardDialog";
 import ProductImagePicker from "../../components/admin/ProductImagePicker";
+import AdminProductFiltersBar from "../../components/admin/AdminProductFiltersBar";
+import {
+  AdminProductFilterState,
+  createDefaultAdminProductFilters,
+  filterAndSortAdminProducts,
+} from "../../utils/adminProductFilters";
 
 export default function AdminProductsPage() {
   const { t } = useTranslation();
@@ -29,6 +35,8 @@ export default function AdminProductsPage() {
   const [snackbar, setSnackbar] = useState<{ open: boolean; msg: string; severity: "success" | "error" | "info" }>({
     open: false, msg: "", severity: "success",
   });
+  const defaultFilters = useMemo(() => createDefaultAdminProductFilters(), []);
+  const [filters, setFilters] = useState<AdminProductFilterState>(defaultFilters);
 
   // Edit dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -52,6 +60,11 @@ export default function AdminProductsPage() {
   };
 
   useEffect(() => { loadData(); }, []);
+
+  const filteredProducts = useMemo(
+    () => filterAndSortAdminProducts(products, filters),
+    [products, filters],
+  );
 
   const showSnack = (msg: string, severity: "success" | "error" | "info" = "success") =>
     setSnackbar({ open: true, msg, severity });
@@ -197,9 +210,18 @@ export default function AdminProductsPage() {
         </Button>
       </Box>
 
+      <AdminProductFiltersBar
+        filters={filters}
+        onChange={setFilters}
+        categories={categories}
+        shownCount={filteredProducts.length}
+        totalCount={products.length}
+        defaultFilters={defaultFilters}
+      />
+
       {isMobile ? (
         <Stack spacing={1.5}>
-          {products.map((p) => (
+          {filteredProducts.map((p) => (
             <Paper
               key={p.id}
               elevation={1}
@@ -281,7 +303,7 @@ export default function AdminProductsPage() {
               </Box>
             </Paper>
           ))}
-          {products.length === 0 && (
+          {filteredProducts.length === 0 && (
             <Paper sx={{ p: 3, textAlign: "center", borderRadius: 2 }}>
               <Typography variant="body2" color="text.secondary">
                 {t("common.noResults")}
@@ -309,7 +331,7 @@ export default function AdminProductsPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {products.map((p) => (
+              {filteredProducts.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell>{p.id}</TableCell>
                   <TableCell>{p.nameHe || <em style={{ opacity: 0.5 }}>ללא שם</em>}</TableCell>

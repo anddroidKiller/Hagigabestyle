@@ -11,7 +11,14 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import WarehouseIcon from "@mui/icons-material/Warehouse";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import { adminApi, ProductDto } from "../../services/api";
+import { adminApi, CategoryDto, ProductDto } from "../../services/api";
+import AdminProductFiltersBar from "../../components/admin/AdminProductFiltersBar";
+import {
+  ADMIN_LOW_STOCK_THRESHOLD,
+  AdminProductFilterState,
+  createDefaultAdminProductFilters,
+  filterAndSortAdminProducts,
+} from "../../utils/adminProductFilters";
 
 interface EditState {
   store: number;
@@ -20,18 +27,25 @@ interface EditState {
   locationWarehouse: string;
 }
 
-const LOW_STOCK_THRESHOLD = 10;
-
 export default function AdminInventoryPage() {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const [products, setProducts] = useState<ProductDto[]>([]);
+  const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [edits, setEdits] = useState<Record<number, EditState>>({});
   const [savingId, setSavingId] = useState<number | null>(null);
-  const [search, setSearch] = useState("");
+  const defaultFilters = useMemo(
+    () =>
+      createDefaultAdminProductFilters({
+        sortBy: "stockTotal",
+        sortDir: "asc",
+      }),
+    [],
+  );
+  const [filters, setFilters] = useState<AdminProductFilterState>(defaultFilters);
   const [snack, setSnack] = useState<{ open: boolean; severity: "success" | "error"; message: string }>({
     open: false, severity: "success", message: "",
   });
@@ -39,8 +53,12 @@ export default function AdminInventoryPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const data = await adminApi.getProducts();
+      const [data, cats] = await Promise.all([
+        adminApi.getProducts(),
+        adminApi.getCategories(),
+      ]);
       setProducts(data);
+      setCategories(cats);
       setEdits({});
     } catch {
       setSnack({ open: true, severity: "error", message: t("common.error") });
@@ -113,25 +131,20 @@ export default function AdminInventoryPage() {
 
   // Sort ascending by TOTAL stock (smallest first). Dirty items keep their
   // position based on the persisted quantities to avoid rows jumping while typing.
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return products
-      .filter((p) => {
-        if (!term) return true;
-        return (
-          p.nameHe.toLowerCase().includes(term) ||
-          p.nameEn.toLowerCase().includes(term) ||
-          (p.barcode ?? "").toLowerCase().includes(term) ||
-          p.categoryNameHe.toLowerCase().includes(term)
-        );
-      })
-      .slice()
-      .sort((a, b) => {
-        const ta = (a.stockQuantityStore ?? 0) + (a.stockQuantityWarehouse ?? 0);
-        const tb = (b.stockQuantityStore ?? 0) + (b.stockQuantityWarehouse ?? 0);
-        return ta - tb;
-      });
-  }, [products, search]);
+  const filtered = useMemo(
+    () =>
+      filterAndSortAdminProducts(products, filters, {
+        resolveStock: (p) => {
+          const e = edits[p.id];
+          if (e) return { store: e.store, warehouse: e.warehouse };
+          return {
+            store: p.stockQuantityStore ?? 0,
+            warehouse: p.stockQuantityWarehouse ?? 0,
+          };
+        },
+      }),
+    [products, filters, edits],
+  );
 
   const renderQtyField = (p: ProductDto, field: "store" | "warehouse", label: string) => {
     const e = getEdit(p);
@@ -171,7 +184,7 @@ export default function AdminInventoryPage() {
   const renderTotalChip = (p: ProductDto) => {
     const e = getEdit(p);
     const total = e.store + e.warehouse;
-    const low = total <= LOW_STOCK_THRESHOLD;
+    const low = total <= ADMIN_LOW_STOCK_THRESHOLD;
     const out = total === 0;
     return (
       <Chip
@@ -199,21 +212,21 @@ export default function AdminInventoryPage() {
         <Typography variant="h4" sx={{ fontWeight: 700 }}>
           {t("admin.manageInventory")}
         </Typography>
-        <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-          <TextField
-            size="small"
-            placeholder={t("common.search")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            sx={{ minWidth: { xs: 0, sm: 220 }, flexGrow: { xs: 1, sm: 0 } }}
-          />
-          <Tooltip title={t("common.refresh") || "Refresh"}>
-            <IconButton onClick={load} disabled={loading}>
-              {loading ? <CircularProgress size={20} /> : <RefreshIcon />}
-            </IconButton>
-          </Tooltip>
-        </Box>
+        <Tooltip title={t("common.refresh") || "Refresh"}>
+          <IconButton onClick={load} disabled={loading}>
+            {loading ? <CircularProgress size={20} /> : <RefreshIcon />}
+          </IconButton>
+        </Tooltip>
       </Box>
+
+      <AdminProductFiltersBar
+        filters={filters}
+        onChange={setFilters}
+        categories={categories}
+        shownCount={filtered.length}
+        totalCount={products.length}
+        defaultFilters={defaultFilters}
+      />
 
       {loading && products.length === 0 ? (
         <Box sx={{ py: 6, display: "flex", justifyContent: "center" }}>
