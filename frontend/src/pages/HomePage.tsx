@@ -134,9 +134,6 @@ export default function HomePage() {
                   <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                     {getName(cat)}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {cat.productCount} {t('common.products')}
-                  </Typography>
                 </CardContent>
               </Card>
             ))}

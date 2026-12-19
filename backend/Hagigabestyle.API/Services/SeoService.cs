@@ -165,10 +165,10 @@ public class SeoService
             return new SeoPage
             {
                 Title = "קטגוריות מוצרים לאירועים | חגיגה בסטייל",
-                Description = "כל הקטגוריות של חגיגה בסטייל: צלחות, כוסות, סכו״ם, מפות, בלונים, תבניות ועוד כלים חד פעמיים לאירועים.",
+                Description = "כל הקטגוריות של חגיגה בסטייל: צלחות, כוסות, סכו״ם, מפות, בלונים, תשמישי קדושה, תבניות ועוד כלים חד פעמיים לאירועים.",
                 CanonicalPath = "/categories",
                 Heading = "קטגוריות מוצרים לאירועים",
-                BodyText = "בחרו קטגוריה ומצאו כלים חד פעמיים, אביזרים ומארזים לאירוע.",
+                BodyText = "בחרו קטגוריה ומצאו כלים חד פעמיים, תשמישי קדושה, אביזרים ומארזים לאירוע.",
                 JsonLd = BreadcrumbJson(baseUrl, ("דף הבית", "/"), ("קטגוריות", "/categories")),
             };
         }
@@ -178,10 +178,10 @@ public class SeoService
             return new SeoPage
             {
                 Title = "מארזים לאירועים | חגיגה בסטייל",
-                Description = "מארזים מוכנים לאירועים מחגיגה בסטייל: כלים חד פעמיים ואביזרים במחיר משתלם, עם איסוף עצמי או משלוח.",
+                Description = "מארזים מוכנים לאירועים מחגיגה בסטייל: כלים חד פעמיים, תשמישי קדושה ואביזרים במחיר משתלם, עם איסוף עצמי או משלוח.",
                 CanonicalPath = "/packages",
                 Heading = "מארזים לאירועים",
-                BodyText = "מארזים מוכנים עם כלים ואביזרים לאירוע, במחיר משתלם.",
+                BodyText = "מארזים מוכנים עם כלים, תשמישי קדושה ואביזרים לאירוע, במחיר משתלם.",
                 JsonLd = BreadcrumbJson(baseUrl, ("דף הבית", "/"), ("מארזים", "/packages")),
             };
         }
@@ -191,10 +191,10 @@ public class SeoService
             return new SeoPage
             {
                 Title = "אודות החנות | חגיגה בסטייל נהריה",
-                Description = "חגיגה בסטייל היא חנות לכלים חד פעמיים ואביזרים לאירועים בשלום הגליל 8, נהריה. איסוף עצמי, משלוחים ושירות אישי.",
+                Description = "חגיגה בסטייל היא חנות לכלים חד פעמיים, תשמישי קדושה ואביזרים לאירועים בשלום הגליל 8, נהריה. איסוף עצמי, משלוחים ושירות אישי.",
                 CanonicalPath = "/about",
                 Heading = "אודות חגיגה בסטייל",
-                BodyText = "חנות לכלים חד פעמיים ואביזרים לאירועים בנהריה, שלום הגליל 8.",
+                BodyText = "חנות לכלים חד פעמיים, תשמישי קדושה ואביזרים לאירועים בנהריה, שלום הגליל 8.",
                 JsonLd = LocalBusinessJson(baseUrl),
             };
         }
@@ -222,7 +222,7 @@ public class SeoService
             return new SeoPage
             {
                 Title = "חגיגה בסטייל",
-                Description = "חגיגה בסטייל - מוצרים חד פעמיים ומארזים לאירועים",
+                Description = "חגיגה בסטייל - מוצרים חד פעמיים, תשמישי קדושה ומארזים לאירועים",
                 CanonicalPath = path,
                 NoIndex = true,
                 Heading = "חגיגה בסטייל",
@@ -245,11 +245,11 @@ public class SeoService
     private SeoPage HomePage(string baseUrl) => new()
     {
         Title = "הפרטים הקטנים של החגיגה הגדולה | חגיגה בסטייל",
-        Description = "חנות חגיגה בסטייל בנהריה: צלחות, כוסות, סכו״ם, מפות, בלונים ומארזים לאירועים. איסוף עצמי משלום הגליל 8 ומשלוחים.",
+        Description = "חנות חגיגה בסטייל בנהריה: צלחות, כוסות, סכו״ם, מפות, בלונים, תשמישי קדושה ומארזים לאירועים. איסוף עצמי משלום הגליל 8 ומשלוחים.",
         CanonicalPath = "/",
         ImageUrl = AbsoluteUrl(baseUrl, "/hero-banner.png"),
         Heading = "הפרטים הקטנים של החגיגה הגדולה",
-        BodyText = "חגיגה בסטייל מציעה צלחות, כוסות, סכו״ם, מפות, בלונים ומארזים לאירועים. החנות נמצאת בשלום הגליל 8, נהריה.",
+        BodyText = "חגיגה בסטייל מציעה צלחות, כוסות, סכו״ם, מפות, בלונים, תשמישי קדושה ומארזים לאירועים. החנות נמצאת בשלום הגליל 8, נהריה.",
         JsonLd = LocalBusinessJson(baseUrl),
     };
 
@@ -538,13 +538,13 @@ public class SeoService
     private sealed class SeoPage
     {
         public string Title { get; init; } = "חגיגה בסטייל";
-        public string Description { get; init; } = "חגיגה בסטייל - מוצרים חד פעמיים ומארזים לאירועים";
+        public string Description { get; init; } = "חגיגה בסטייל - מוצרים חד פעמיים, תשמישי קדושה ומארזים לאירועים";
         public string CanonicalPath { get; init; } = "/";
         public string? ImageUrl { get; init; }
         public bool NoIndex { get; init; }
         public int StatusCode { get; init; } = StatusCodes.Status200OK;
         public string? JsonLd { get; init; }
         public string Heading { get; init; } = "חגיגה בסטייל";
-        public string BodyText { get; init; } = "מוצרים חד פעמיים ומארזים לאירועים";
+        public string BodyText { get; init; } = "מוצרים חד פעמיים, תשמישי קדושה ומארזים לאירועים";
     }
 }
