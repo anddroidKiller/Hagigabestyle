@@ -33,11 +33,3 @@ public class UploadImageResultDto
 {
     public string Url { get; set; } = string.Empty;
 }
-
-public class RestoreImagesResultDto
-{
-    public int RestoredCount { get; set; }
-    public int SkippedCount { get; set; }
-    public List<string> RestoredUrls { get; set; } = new();
-    public List<string> SkippedFiles { get; set; } = new();
-}

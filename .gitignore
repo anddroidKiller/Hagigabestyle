@@ -6,6 +6,7 @@ dist-ssr/
 
 # Local temp files
 .commit-msg.tmp
+restore-images/
 
 # Personal HTML notes (not part of the project)
 /*.html
