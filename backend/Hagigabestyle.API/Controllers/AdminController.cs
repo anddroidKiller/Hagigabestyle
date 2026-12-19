@@ -98,18 +98,92 @@ public class AdminController : ControllerBase
         if (file == null || file.Length == 0)
             return BadRequest(new { message = "לא נבחר קובץ." });
 
-        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "image/jpeg", "image/png", "image/webp", "image/gif"
-        };
         var contentType = file.ContentType ?? "application/octet-stream";
-        if (!allowed.Contains(contentType))
+        if (!IsAllowedImageContentType(contentType))
             return BadRequest(new { message = "סוג קובץ לא נתמך. העלה תמונת JPG, PNG, WEBP או GIF." });
 
         var uploadsDir = UserUploadStorage.GetAdminImageUploadDirectory(_config, _env);
         Directory.CreateDirectory(uploadsDir);
 
-        var ext = Path.GetExtension(file.FileName);
+        var ext = NormalizeImageExtension(file.FileName, contentType);
+        var fileName = $"{Guid.NewGuid():N}{ext}";
+        var fullPath = Path.Combine(uploadsDir, fileName);
+
+        await using (var stream = System.IO.File.Create(fullPath))
+            await file.CopyToAsync(stream);
+
+        return Ok(new UploadImageResultDto { Url = $"{UserUploadStorage.AdminImageUrlPrefix}/{fileName}" });
+    }
+
+    /// <summary>
+    /// Restores files using their original names so existing ImageUrl values in the database keep working.
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPost("images/restore")]
+    [RequestSizeLimit(200 * 1024 * 1024)]
+    public async Task<ActionResult<RestoreImagesResultDto>> RestoreImages()
+    {
+        if (Request.Form.Files.Count == 0)
+            return BadRequest(new { message = "לא נבחרו קבצים." });
+
+        var uploadsDir = UserUploadStorage.GetAdminImageUploadDirectory(_config, _env);
+        Directory.CreateDirectory(uploadsDir);
+
+        var restored = new List<string>();
+        var skipped = new List<string>();
+
+        foreach (var file in Request.Form.Files)
+        {
+            if (file.Length == 0)
+            {
+                skipped.Add(file.FileName);
+                continue;
+            }
+
+            if (!TryGetSafeStoredImageFileName(file.FileName, out var fileName))
+            {
+                skipped.Add(file.FileName);
+                continue;
+            }
+
+            var contentType = file.ContentType ?? "application/octet-stream";
+            if (!IsAllowedImageContentType(contentType) && !HasAllowedImageExtension(fileName))
+            {
+                skipped.Add(file.FileName);
+                continue;
+            }
+
+            var fullPath = Path.Combine(uploadsDir, fileName);
+            await using (var stream = System.IO.File.Create(fullPath))
+                await file.CopyToAsync(stream);
+
+            restored.Add($"{UserUploadStorage.AdminImageUrlPrefix}/{fileName}");
+        }
+
+        return Ok(new RestoreImagesResultDto
+        {
+            RestoredCount = restored.Count,
+            SkippedCount = skipped.Count,
+            RestoredUrls = restored,
+            SkippedFiles = skipped
+        });
+    }
+
+    private static bool IsAllowedImageContentType(string contentType) =>
+        contentType.Equals("image/jpeg", StringComparison.OrdinalIgnoreCase)
+        || contentType.Equals("image/png", StringComparison.OrdinalIgnoreCase)
+        || contentType.Equals("image/webp", StringComparison.OrdinalIgnoreCase)
+        || contentType.Equals("image/gif", StringComparison.OrdinalIgnoreCase);
+
+    private static bool HasAllowedImageExtension(string fileName)
+    {
+        var ext = Path.GetExtension(fileName).ToLowerInvariant();
+        return ext is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif";
+    }
+
+    private static string NormalizeImageExtension(string? originalFileName, string contentType)
+    {
+        var ext = Path.GetExtension(originalFileName ?? string.Empty);
         if (string.IsNullOrWhiteSpace(ext) || ext.Length > 8)
         {
             ext = contentType switch
@@ -121,13 +195,34 @@ public class AdminController : ControllerBase
             };
         }
 
-        var fileName = $"{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
-        var fullPath = Path.Combine(uploadsDir, fileName);
+        return ext.ToLowerInvariant();
+    }
 
-        await using (var stream = System.IO.File.Create(fullPath))
-            await file.CopyToAsync(stream);
+    private static bool TryGetSafeStoredImageFileName(string? rawName, out string fileName)
+    {
+        fileName = string.Empty;
+        if (string.IsNullOrWhiteSpace(rawName))
+            return false;
 
-        return Ok(new UploadImageResultDto { Url = $"{UserUploadStorage.AdminImageUrlPrefix}/{fileName}" });
+        var candidate = Path.GetFileName(rawName.Trim());
+        if (string.IsNullOrEmpty(candidate) || candidate.Contains("..", StringComparison.Ordinal))
+            return false;
+
+        if (!HasAllowedImageExtension(candidate))
+            return false;
+
+        var baseName = Path.GetFileNameWithoutExtension(candidate);
+        if (baseName.Length is < 8 or > 64)
+            return false;
+
+        foreach (var ch in baseName)
+        {
+            if (!char.IsAsciiLetterOrDigit(ch) && ch is not '-' and not '_')
+                return false;
+        }
+
+        fileName = candidate.ToLowerInvariant();
+        return true;
     }
 
     // Products CRUD
