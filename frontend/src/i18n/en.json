@@ -105,7 +105,10 @@
     "minDeliveryHint": "Minimum order for delivery: ₪{{amount}}",
     "minPickupHint": "Minimum order for pickup: ₪{{amount}}",
     "belowMinDelivery": "Minimum order amount for delivery: ₪{{amount}}",
-    "belowMinPickup": "Minimum order amount for pickup: ₪{{amount}}"
+    "belowMinPickup": "Minimum order amount for pickup: ₪{{amount}}",
+    "agreeCancellationPrefix": "I have read and agree to the ",
+    "agreeCancellationLink": "cancellation policy",
+    "agreeCancellationRequired": "Please accept the cancellation policy to continue"
   },
   "store": {
     "address": "Shlom HaGalil 8, Nahariya",
@@ -128,6 +131,8 @@
     "productFallbackDescription": "{{name}} from {{category}} at Hagiga BaStyle. Price ₪{{price}}.",
     "packageTitle": "{{name}} | Event packages | Hagiga BaStyle",
     "packageFallbackDescription": "{{name}} – an event package from Hagiga BaStyle. Price ₪{{price}}.",
+    "cancellationTitle": "Cancellation policy | Hagiga BaStyle",
+    "cancellationDescription": "Hagiga BaStyle cancellation policy under the Israeli Consumer Protection Regulations (Cancellation of Transaction), 5771-2010, and the Consumer Protection Law, 5741-1981.",
     "searchTitle": "Product search | Hagiga BaStyle",
     "searchDescription": "Search products on the Hagiga BaStyle store.",
     "cartTitle": "Cart | Hagiga BaStyle",
@@ -135,6 +140,23 @@
     "orderTitle": "Order confirmation | Hagiga BaStyle",
     "maintenanceTitle": "Site maintenance | Hagiga BaStyle",
     "adminTitle": "Admin | Hagiga BaStyle"
+  },
+  "cancellation": {
+    "title": "Transaction Cancellation Policy",
+    "footerLink": "Cancellation policy",
+    "legalStatement": "Transactions may be cancelled in accordance with the Consumer Protection Regulations (Cancellation of Transaction), 5771-2010, and the Consumer Protection Law, 5741-1981.",
+    "rightTitle": "Right to cancel",
+    "rightBody": "An order placed on the site may be cancelled within 14 days of receiving the product or receiving the transaction details document, whichever is later.",
+    "howTitle": "How to cancel",
+    "howBody": "Send a cancellation notice by phone, WhatsApp or email using the contact details below. Include your full name, phone number and order number.",
+    "refundTitle": "Refunds and returns",
+    "refundBody": "Products must be returned to the store in their original packaging and unused. Refunds are issued to the original payment method within 14 days of receiving the cancellation notice.",
+    "feeTitle": "Cancellation fee",
+    "feeBody": "When cancelling for reasons other than a defect or non-conformity, a cancellation fee of 5% of the transaction price or ₪100, whichever is lower, applies as set by law.\nNo cancellation fee applies when cancelling due to a defect, non-conformity or late delivery.",
+    "exceptionsTitle": "Non-cancellable products",
+    "exceptionsBody": "By law, cancellation does not apply to perishable goods (such as food), products made or customised for the customer, and products that can be copied or reproduced once their original packaging has been opened.",
+    "contactTitle": "Business details for cancellation notices",
+    "updated": "Last updated: December 2026"
   },
   "about": {
     "title": "About Hagiga BaStyle",

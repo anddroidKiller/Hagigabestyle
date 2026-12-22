@@ -23,6 +23,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import AboutPage from './pages/AboutPage';
+import CancellationPolicyPage from './pages/CancellationPolicyPage';
 import MaintenancePage from './pages/MaintenancePage';
 
 import AdminLoginPage from './pages/admin/AdminLoginPage';
@@ -78,6 +79,7 @@ export default function App() {
       <Route path="/packages" element={<PackagesPage />} />
       <Route path="/package/:id" element={<PackageDetailPage />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/cancellation-policy" element={<CancellationPolicyPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/order-confirmation/:id" element={<OrderConfirmationPage />} />

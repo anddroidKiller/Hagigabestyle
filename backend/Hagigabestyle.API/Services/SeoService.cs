@@ -86,6 +86,7 @@ public class SeoService
             ($"{baseUrl}/categories", "weekly", "0.9"),
             ($"{baseUrl}/packages", "weekly", "0.8"),
             ($"{baseUrl}/about", "monthly", "0.7"),
+            ($"{baseUrl}/cancellation-policy", "yearly", "0.3"),
         };
 
         var categories = await _db.Categories
@@ -196,6 +197,19 @@ public class SeoService
                 Heading = "אודות חגיגה בסטייל",
                 BodyText = "חנות לכלים חד פעמיים, תשמישי קדושה ואביזרים לאירועים בנהריה, שלום הגליל 8.",
                 JsonLd = LocalBusinessJson(baseUrl),
+            };
+        }
+
+        if (path == "/cancellation-policy")
+        {
+            return new SeoPage
+            {
+                Title = "תקנון ביטול עסקה | חגיגה בסטייל",
+                Description = "תקנון ביטול עסקה של חגיגה בסטייל בהתאם לתקנות הגנת הצרכן (ביטול עסקה), התשע\"א-2010 וחוק הגנת הצרכן, התשמ\"א-1981.",
+                CanonicalPath = "/cancellation-policy",
+                Heading = "תקנון ביטול עסקה",
+                BodyText = "ביטול עסקה בהתאם לתקנות הגנת הצרכן (ביטול עסקה), התשע\"א-2010 וחוק הגנת הצרכן, התשמ\"א-1981.",
+                JsonLd = BreadcrumbJson(baseUrl, ("דף הבית", "/"), ("תקנון ביטול עסקה", "/cancellation-policy")),
             };
         }
 

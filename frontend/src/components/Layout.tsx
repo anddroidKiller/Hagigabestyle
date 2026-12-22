@@ -263,8 +263,19 @@ export default function Layout() {
                   {item.label}
                 </Typography>
               ))}
+              <Typography
+                component={Link}
+                to="/cancellation-policy"
+                variant="body2"
+                sx={{ color: 'inherit', textDecoration: 'none', opacity: 0.9 }}
+              >
+                {t('cancellation.footerLink')}
+              </Typography>
             </Box>
           </Box>
+          <Typography variant="body2" align="center" sx={{ opacity: 0.8, mb: 1 }}>
+            {t('cancellation.legalStatement')}
+          </Typography>
           <Typography variant="body2" align="center" sx={{ opacity: 0.8 }}>
             © {new Date().getFullYear()} {t('common.appName')}. All rights reserved.
           </Typography>

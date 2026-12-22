@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import {
   Container, Typography, Box, Button, TextField, Paper, Divider, Alert, Grid,
-  ToggleButton, ToggleButtonGroup,
+  ToggleButton, ToggleButtonGroup, Checkbox, FormControlLabel, FormHelperText, Link,
 } from '@mui/material';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import StorefrontIcon from '@mui/icons-material/Storefront';
@@ -25,6 +25,7 @@ interface FormData {
   shippingAddress: string;
   city: string;
   notes: string;
+  acceptCancellationPolicy: boolean;
 }
 
 export default function CheckoutPage() {
@@ -327,6 +328,32 @@ export default function CheckoutPage() {
                       : t('checkout.belowMinDelivery', { amount: minRequired.toFixed(2) })}
                   </Alert>
                 )}
+
+                <Box>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        {...register('acceptCancellationPolicy', {
+                          validate: (v) => v || t('checkout.agreeCancellationRequired'),
+                        })}
+                      />
+                    }
+                    label={
+                      <Typography variant="body2">
+                        {t('checkout.agreeCancellationPrefix')}
+                        <Link component={RouterLink} to="/cancellation-policy" target="_blank" rel="noopener">
+                          {t('checkout.agreeCancellationLink')}
+                        </Link>
+                      </Typography>
+                    }
+                  />
+                  {errors.acceptCancellationPolicy && (
+                    <FormHelperText error>{errors.acceptCancellationPolicy.message}</FormHelperText>
+                  )}
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                    {t('cancellation.legalStatement')}
+                  </Typography>
+                </Box>
 
                 <Button
                   type="submit"
