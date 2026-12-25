@@ -17,6 +17,7 @@ public class ProductService
     {
         OrderStatus.Paid,
         OrderStatus.Processing,
+        OrderStatus.Ready,
         OrderStatus.Shipped,
         OrderStatus.Delivered,
     };

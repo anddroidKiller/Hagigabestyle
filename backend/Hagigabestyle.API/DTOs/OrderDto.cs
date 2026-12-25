@@ -34,6 +34,18 @@ public class OrderItemDto
     public decimal UnitPrice { get; set; }
 }
 
+public class PickListItemDto
+{
+    public int ProductId { get; set; }
+    public string NameHe { get; set; } = string.Empty;
+    public string NameEn { get; set; } = string.Empty;
+    public string? Barcode { get; set; }
+    public string? ImageUrl { get; set; }
+    public string? LocationStore { get; set; }
+    public string? LocationWarehouse { get; set; }
+    public int Quantity { get; set; }
+}
+
 public class CreateOrderDto
 {
     public string CustomerName { get; set; } = string.Empty;

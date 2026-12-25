@@ -9,6 +9,7 @@ import {
   Typography,
   Stack,
   Alert,
+  AlertColor,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
@@ -17,14 +18,31 @@ import { BarcodeDetector } from "barcode-detector/ponyfill";
 
 const SUPPORTED_FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"];
 
+// In continuous mode, the same code is ignored until it has been out of view for this long.
+const REPEAT_SCAN_COOLDOWN_MS = 1500;
+
 type Props = {
   open: boolean;
   onClose: () => void;
   onBarcode: (code: string) => void;
-  onSkip: () => void;
+  onSkip?: () => void;
+  /** Keep the camera open and report every scanned code instead of closing after the first one. */
+  continuous?: boolean;
+  title?: string;
+  hint?: string;
+  feedback?: { severity: AlertColor; message: string } | null;
 };
 
-export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, onSkip }: Props) {
+export default function ProductBarcodeCaptureDialog({
+  open,
+  onClose,
+  onBarcode,
+  onSkip,
+  continuous = false,
+  title,
+  hint,
+  feedback,
+}: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -32,6 +50,9 @@ export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, 
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const doneRef = useRef(false);
+  const lastScanRef = useRef<{ code: string; at: number } | null>(null);
+  const onBarcodeRef = useRef(onBarcode);
+  onBarcodeRef.current = onBarcode;
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [decodeError, setDecodeError] = useState<string | null>(null);
@@ -59,17 +80,27 @@ export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, 
         setDecodeError(t("admin.barcodeTooShort"));
         return;
       }
+      if (continuous) {
+        const now = Date.now();
+        const last = lastScanRef.current;
+        lastScanRef.current = { code: digits, at: now };
+        if (last && last.code === digits && now - last.at < REPEAT_SCAN_COOLDOWN_MS) return;
+        setDecodeError(null);
+        onBarcodeRef.current(digits);
+        return;
+      }
       doneRef.current = true;
       stopScanner();
-      onBarcode(digits);
+      onBarcodeRef.current(digits);
     },
-    [onBarcode, stopScanner, t]
+    [continuous, stopScanner, t]
   );
 
   const startCamera = useCallback(async () => {
     setCameraError(null);
     setDecodeError(null);
     doneRef.current = false;
+    lastScanRef.current = null;
     stopScanner();
     if (!videoRef.current) return;
 
@@ -93,7 +124,6 @@ export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, 
           const barcodes = await detector.detect(videoRef.current);
           if (barcodes.length > 0) {
             handleDecoded(barcodes[0].rawValue);
-            return;
           }
         } catch {
           // frame not ready, retry
@@ -132,6 +162,7 @@ export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, 
 
     setDecodeError(null);
     doneRef.current = false;
+    lastScanRef.current = null;
 
     const detector = new BarcodeDetector({ formats: SUPPORTED_FORMATS });
     const url = URL.createObjectURL(file);
@@ -144,7 +175,7 @@ export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, 
       });
       const barcodes = await detector.detect(img);
       if (barcodes.length > 0) {
-        stopScanner();
+        if (!continuous) stopScanner();
         handleDecoded(barcodes[0].rawValue);
       } else {
         setDecodeError(t("admin.barcodeNotInImage"));
@@ -158,15 +189,20 @@ export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, 
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" fullScreen={isMobile}>
-      <DialogTitle>{t("admin.productCaptureTitle")}</DialogTitle>
+      <DialogTitle>{title ?? t("admin.productCaptureTitle")}</DialogTitle>
       <DialogContent dividers>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <Typography variant="body2" color="text.secondary">
-            {t("admin.productCaptureHint")}
+            {hint ?? t("admin.productCaptureHint")}
           </Typography>
 
           {cameraError && <Alert severity="warning">{cameraError}</Alert>}
           {decodeError && <Alert severity="info">{decodeError}</Alert>}
+          {feedback && (
+            <Alert severity={feedback.severity} variant="filled">
+              {feedback.message}
+            </Alert>
+          )}
 
           <Box
             sx={{
@@ -210,21 +246,23 @@ export default function ProductBarcodeCaptureDialog({ open, onClose, onBarcode, 
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button
-          onClick={() => {
-            stopScanner();
-            onSkip();
-          }}
-        >
-          {t("admin.enterManually")}
-        </Button>
+        {onSkip && (
+          <Button
+            onClick={() => {
+              stopScanner();
+              onSkip();
+            }}
+          >
+            {t("admin.enterManually")}
+          </Button>
+        )}
         <Button
           onClick={() => {
             stopScanner();
             onClose();
           }}
         >
-          {t("common.cancel")}
+          {continuous ? t("common.close") : t("common.cancel")}
         </Button>
       </DialogActions>
     </Dialog>

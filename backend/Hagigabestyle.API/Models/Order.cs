@@ -27,6 +27,7 @@ public enum OrderStatus
     Pending,
     Paid,
     Processing,
+    Ready,
     Shipped,
     Delivered,
     Cancelled

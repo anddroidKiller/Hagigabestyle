@@ -21,7 +21,10 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import DeleteOutlineIcon from '@mui/icons-material/Delete';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import StorefrontIcon from '@mui/icons-material/Storefront';
+import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
+import { isAxiosError } from 'axios';
 import { adminApi, OrderDto, OrderStatusHistoryDto, ProductDto, ShippingMethod } from '../../services/api';
+import OrderPickingDialog from '../../components/admin/OrderPickingDialog';
 
 interface EditItem {
   productId?: number;
@@ -32,7 +35,7 @@ interface EditItem {
   unitPrice: number;
 }
 
-const STATUSES = ['Pending', 'Paid', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+const STATUSES = ['Pending', 'Paid', 'Processing', 'Ready', 'Shipped', 'Delivered', 'Cancelled'];
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -69,6 +72,7 @@ export default function AdminOrdersPage() {
   const [products, setProducts] = useState<ProductDto[]>([]);
   const [productToAdd, setProductToAdd] = useState<ProductDto | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [pickingOrderId, setPickingOrderId] = useState<number | null>(null);
 
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -195,9 +199,13 @@ export default function AdminOrdersPage() {
       await adminApi.updateOrderStatus(selectedOrder.id, newStatus);
       setSnack({ open: true, severity: 'success', message: t('admin.statusSaved') });
       setDialogOpen(false);
+      if (newStatus === 'Processing' && selectedOrder.status !== 'Processing') {
+        setPickingOrderId(selectedOrder.id);
+      }
       load();
-    } catch {
-      setSnack({ open: true, severity: 'error', message: t('common.error') });
+    } catch (e) {
+      const apiError = isAxiosError(e) ? e.response?.data?.error : undefined;
+      setSnack({ open: true, severity: 'error', message: typeof apiError === 'string' ? apiError : t('common.error') });
     } finally {
       setSaving(false);
     }
@@ -296,10 +304,11 @@ export default function AdminOrdersPage() {
     downloadBlob(blob, `invoice-${selectedOrder.id}.pdf`);
   };
 
-  const statusColor: Record<string, 'default' | 'warning' | 'success' | 'info' | 'error'> = {
+  const statusColor: Record<string, 'default' | 'primary' | 'warning' | 'success' | 'info' | 'error'> = {
     Pending: 'warning',
     Paid: 'success',
     Processing: 'info',
+    Ready: 'primary',
     Shipped: 'info',
     Delivered: 'success',
     Cancelled: 'error',
@@ -424,8 +433,32 @@ export default function AdminOrdersPage() {
                 select fullWidth label={t('admin.orderStatus')} value={newStatus}
                 onChange={e => setNewStatus(e.target.value)}
               >
-                {STATUSES.map(s => <MenuItem key={s} value={s}>{t(`admin.status.${s}`)}</MenuItem>)}
+                {STATUSES.map(s => (
+                  <MenuItem key={s} value={s} disabled={s === 'Ready' && selectedOrder.status !== 'Ready'}>
+                    {t(`admin.status.${s}`)}
+                    {s === 'Ready' && selectedOrder.status !== 'Ready' && (
+                      <Typography component="span" variant="caption" color="text.secondary" sx={{ marginInlineStart: 1 }}>
+                        ({t('admin.picking.readyViaPickingOnly')})
+                      </Typography>
+                    )}
+                  </MenuItem>
+                ))}
               </TextField>
+
+              {selectedOrder.status === 'Processing' && (
+                <Button
+                  fullWidth
+                  variant="outlined"
+                  startIcon={<QrCodeScannerIcon />}
+                  sx={{ mt: 2 }}
+                  onClick={() => {
+                    setDialogOpen(false);
+                    setPickingOrderId(selectedOrder.id);
+                  }}
+                >
+                  {t('admin.picking.openPicking')}
+                </Button>
+              )}
 
               <Collapse in={historyOpen} timeout="auto" unmountOnExit>
                 <Box
@@ -696,6 +729,17 @@ export default function AdminOrdersPage() {
           )}
         </DialogActions>
       </Dialog>
+
+      <OrderPickingDialog
+        open={pickingOrderId != null}
+        orderId={pickingOrderId}
+        onClose={() => setPickingOrderId(null)}
+        onCompleted={() => {
+          setPickingOrderId(null);
+          setSnack({ open: true, severity: 'success', message: t('admin.picking.completed') });
+          load();
+        }}
+      />
 
       <Snackbar
         open={snack.open}

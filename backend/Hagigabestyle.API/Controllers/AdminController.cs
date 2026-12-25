@@ -228,8 +228,40 @@ public class AdminController : ControllerBase
     {
         var username = User.Identity?.Name ?? "unknown";
         var fullName = User.FindFirstValue(ClaimTypes.GivenName) ?? username;
-        var ok = await _orderService.UpdateStatusAsync(id, dto.Status, username, fullName);
-        return ok ? NoContent() : NotFound();
+        try
+        {
+            var ok = await _orderService.UpdateStatusAsync(id, dto.Status, username, fullName);
+            return ok ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("orders/{id}/pick-list")]
+    public async Task<ActionResult<List<PickListItemDto>>> GetOrderPickList(int id)
+    {
+        var items = await _orderService.GetPickListAsync(id);
+        return items == null ? NotFound() : Ok(items);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("orders/{id}/complete-picking")]
+    public async Task<IActionResult> CompleteOrderPicking(int id)
+    {
+        var username = User.Identity?.Name ?? "unknown";
+        var fullName = User.FindFirstValue(ClaimTypes.GivenName) ?? username;
+        try
+        {
+            var ok = await _orderService.CompletePickingAsync(id, username, fullName);
+            return ok ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]

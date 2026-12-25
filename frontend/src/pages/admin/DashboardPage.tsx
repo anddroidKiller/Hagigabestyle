@@ -33,10 +33,11 @@ export default function DashboardPage() {
     { label: t('admin.totalPackages'), value: data.totalPackages, color: '#c59c5c' },
   ];
 
-  const statusColor: Record<string, 'default' | 'warning' | 'success' | 'info' | 'error'> = {
+  const statusColor: Record<string, 'default' | 'primary' | 'warning' | 'success' | 'info' | 'error'> = {
     Pending: 'warning',
     Paid: 'success',
     Processing: 'info',
+    Ready: 'primary',
     Shipped: 'info',
     Delivered: 'success',
     Cancelled: 'error',

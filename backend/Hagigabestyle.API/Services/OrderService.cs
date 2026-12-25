@@ -209,27 +209,87 @@ public class OrderService
         var order = await _db.Orders.FindAsync(id);
         if (order == null) return false;
 
-        var oldStatus = order.Status;
-        if (oldStatus == status)
+        if (order.Status == status)
         {
             // No change — nothing to record
             return true;
         }
 
-        order.Status = status;
+        if (status == OrderStatus.Ready)
+            throw new InvalidOperationException("ניתן להעביר הזמנה לסטטוס 'הזמנה מוכנה' רק בסיום תהליך הליקוט");
 
+        ApplyStatusChange(order, status, username, fullName);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>Products to pick for an order, with packages expanded into their component products.</summary>
+    public async Task<List<PickListItemDto>?> GetPickListAsync(int id)
+    {
+        var order = await _db.Orders
+            .Include(o => o.OrderItems).ThenInclude(oi => oi.Product)
+            .Include(o => o.OrderItems).ThenInclude(oi => oi.Package!)
+                .ThenInclude(p => p.PackageItems).ThenInclude(pi => pi.Product)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Id == id);
+        if (order == null) return null;
+
+        var lines = new List<(Product Product, int Quantity)>();
+        foreach (var oi in order.OrderItems)
+        {
+            if (oi.Product != null)
+                lines.Add((oi.Product, oi.Quantity));
+            else if (oi.Package != null)
+                lines.AddRange(oi.Package.PackageItems.Select(pi => (pi.Product, pi.Quantity * oi.Quantity)));
+        }
+
+        return lines
+            .GroupBy(l => l.Product.Id)
+            .Select(g =>
+            {
+                var p = g.First().Product;
+                return new PickListItemDto
+                {
+                    ProductId = p.Id,
+                    NameHe = p.NameHe,
+                    NameEn = p.NameEn,
+                    Barcode = p.Barcode,
+                    ImageUrl = p.ImageUrl,
+                    LocationStore = p.LocationStore,
+                    LocationWarehouse = p.LocationWarehouse,
+                    Quantity = g.Sum(l => l.Quantity),
+                };
+            })
+            .OrderBy(i => i.NameHe)
+            .ToList();
+    }
+
+    /// <summary>Moves a Processing order to Ready once all items were picked. Returns false if the order doesn't exist.</summary>
+    public async Task<bool> CompletePickingAsync(int id, string username, string fullName)
+    {
+        var order = await _db.Orders.FindAsync(id);
+        if (order == null) return false;
+
+        if (order.Status != OrderStatus.Processing)
+            throw new InvalidOperationException("ניתן לסיים ליקוט רק להזמנה בסטטוס 'בטיפול'");
+
+        ApplyStatusChange(order, OrderStatus.Ready, username, fullName);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    private void ApplyStatusChange(Order order, OrderStatus status, string username, string fullName)
+    {
         _db.OrderStatusHistories.Add(new OrderStatusHistory
         {
             OrderId = order.Id,
-            OldStatus = oldStatus,
+            OldStatus = order.Status,
             NewStatus = status,
             ChangedByUsername = username,
             ChangedByFullName = fullName,
             ChangedAt = DateTime.UtcNow,
         });
-
-        await _db.SaveChangesAsync();
-        return true;
+        order.Status = status;
     }
 
     /// <summary>Marks a pending order as paid after a verified gateway callback. Returns true if status changed to Paid (first time).</summary>

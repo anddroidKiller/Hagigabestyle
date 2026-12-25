@@ -114,6 +114,17 @@ export interface OrderItemDto {
   unitPrice: number;
 }
 
+export interface PickListItemDto {
+  productId: number;
+  nameHe: string;
+  nameEn: string;
+  barcode?: string;
+  imageUrl?: string;
+  locationStore?: string;
+  locationWarehouse?: string;
+  quantity: number;
+}
+
 export interface CreateOrderDto {
   customerName: string;
   customerPhone: string;
@@ -321,6 +332,9 @@ export const adminApi = {
   getOrders: () => api.get<OrderDto[]>('/admin/orders').then(r => r.data),
   getOrder: (id: number) => api.get<OrderDto>(`/admin/orders/${id}`).then(r => r.data),
   updateOrderStatus: (id: number, status: string) => api.put(`/admin/orders/${id}/status`, { status }),
+  getOrderPickList: (id: number) =>
+    api.get<PickListItemDto[]>(`/admin/orders/${id}/pick-list`).then(r => r.data),
+  completeOrderPicking: (id: number) => api.post(`/admin/orders/${id}/complete-picking`),
   getOrderHistory: (id: number) =>
     api.get<OrderStatusHistoryDto[]>(`/admin/orders/${id}/history`).then(r => r.data),
   updateOrder: (id: number, dto: UpdateOrderDto) =>
