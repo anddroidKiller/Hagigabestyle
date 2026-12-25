@@ -307,17 +307,15 @@ export default function OrderPickingDialog({ open, orderId, onClose, onCompleted
                         </Box>
                       )}
                       <Box sx={{ display: "flex", gap: 0.5 }}>
-                        {!item.barcode && (
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<TouchAppIcon />}
-                            disabled={complete}
-                            onClick={() => updatePicked(item.productId, 1)}
-                          >
-                            {t("admin.picking.manualPick")}
-                          </Button>
-                        )}
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<TouchAppIcon />}
+                          disabled={complete}
+                          onClick={() => updatePicked(item.productId, 1)}
+                        >
+                          {t("admin.picking.manualPick")}
+                        </Button>
                         <Tooltip title={t("admin.picking.undo")}>
                           <span>
                             <IconButton size="small" disabled={done === 0} onClick={() => updatePicked(item.productId, -1)}>
