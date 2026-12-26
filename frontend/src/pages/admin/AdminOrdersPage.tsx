@@ -399,36 +399,6 @@ export default function AdminOrdersPage() {
         <DialogContent dividers>
           {selectedOrder && !editMode && (
             <Box sx={{ mt: 1 }} ref={printRef}>
-              <Typography><strong>{t('checkout.customerName')}:</strong> {selectedOrder.customerName}</Typography>
-              <Typography><strong>{t('checkout.customerPhone')}:</strong> <PhoneNumber value={selectedOrder.customerPhone} /></Typography>
-              {selectedOrder.customerEmail && <Typography><strong>{t('checkout.customerEmail')}:</strong> {selectedOrder.customerEmail}</Typography>}
-              <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
-                <strong>{t('checkout.shippingMethod')}:</strong>
-                <Chip
-                  icon={selectedOrder.shippingMethod === 'Pickup' ? <StorefrontIcon /> : <LocalShippingIcon />}
-                  label={selectedOrder.shippingMethod === 'Pickup' ? t('checkout.pickup') : t('checkout.delivery')}
-                  size="small"
-                  color={selectedOrder.shippingMethod === 'Pickup' ? 'secondary' : 'primary'}
-                  variant="outlined"
-                />
-              </Typography>
-              {selectedOrder.shippingAddress && <Typography><strong>{t('checkout.shippingAddress')}:</strong> {selectedOrder.shippingAddress}{selectedOrder.city ? `, ${selectedOrder.city}` : ''}</Typography>}
-              {selectedOrder.notes && <Typography><strong>{t('checkout.notes')}:</strong> {selectedOrder.notes}</Typography>}
-
-              <Divider sx={{ my: 2 }} />
-
-              <Typography variant="h6" sx={{ mb: 1 }}>{t('package.items')}:</Typography>
-              {selectedOrder.items.map((item, i) => (
-                <Typography key={i} variant="body2">
-                  {item.nameHe} x{item.quantity} - ₪{(item.unitPrice * item.quantity).toFixed(2)}
-                </Typography>
-              ))}
-              <Typography variant="h6" color="primary" sx={{ mt: 2 }}>
-                {t('common.total')}: ₪{selectedOrder.totalAmount.toFixed(2)}
-              </Typography>
-
-              <Divider sx={{ my: 2 }} />
-
               <TextField
                 select fullWidth label={t('admin.orderStatus')} value={newStatus}
                 onChange={e => setNewStatus(e.target.value)}
@@ -459,6 +429,36 @@ export default function AdminOrdersPage() {
                   {t('admin.picking.openPicking')}
                 </Button>
               )}
+
+              <Divider sx={{ my: 2 }} />
+
+              <Typography><strong>{t('checkout.customerName')}:</strong> {selectedOrder.customerName}</Typography>
+              <Typography><strong>{t('checkout.customerPhone')}:</strong> <PhoneNumber value={selectedOrder.customerPhone} /></Typography>
+              {selectedOrder.customerEmail && <Typography><strong>{t('checkout.customerEmail')}:</strong> {selectedOrder.customerEmail}</Typography>}
+              <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
+                <strong>{t('checkout.shippingMethod')}:</strong>
+                <Chip
+                  icon={selectedOrder.shippingMethod === 'Pickup' ? <StorefrontIcon /> : <LocalShippingIcon />}
+                  label={selectedOrder.shippingMethod === 'Pickup' ? t('checkout.pickup') : t('checkout.delivery')}
+                  size="small"
+                  color={selectedOrder.shippingMethod === 'Pickup' ? 'secondary' : 'primary'}
+                  variant="outlined"
+                />
+              </Typography>
+              {selectedOrder.shippingAddress && <Typography><strong>{t('checkout.shippingAddress')}:</strong> {selectedOrder.shippingAddress}{selectedOrder.city ? `, ${selectedOrder.city}` : ''}</Typography>}
+              {selectedOrder.notes && <Typography><strong>{t('checkout.notes')}:</strong> {selectedOrder.notes}</Typography>}
+
+              <Divider sx={{ my: 2 }} />
+
+              <Typography variant="h6" sx={{ mb: 1 }}>{t('package.items')}:</Typography>
+              {selectedOrder.items.map((item, i) => (
+                <Typography key={i} variant="body2">
+                  {item.nameHe} x{item.quantity} - ₪{(item.unitPrice * item.quantity).toFixed(2)}
+                </Typography>
+              ))}
+              <Typography variant="h6" color="primary" sx={{ mt: 2 }}>
+                {t('common.total')}: ₪{selectedOrder.totalAmount.toFixed(2)}
+              </Typography>
 
               <Collapse in={historyOpen} timeout="auto" unmountOnExit>
                 <Box
