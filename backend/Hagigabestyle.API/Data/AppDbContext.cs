@@ -19,6 +19,8 @@ public class AppDbContext : DbContext
     public DbSet<PromotionPopupSettings> PromotionPopupSettings => Set<PromotionPopupSettings>();
     public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
     public DbSet<PromotionCoupon> PromotionCoupons => Set<PromotionCoupon>();
+    public DbSet<PromotionDeal> PromotionDeals => Set<PromotionDeal>();
+    public DbSet<PromotionDealProduct> PromotionDealProducts => Set<PromotionDealProduct>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -69,6 +71,7 @@ public class AppDbContext : DbContext
             entity.Property(e => e.CustomerName).IsRequired().HasMaxLength(200);
             entity.Property(e => e.CustomerPhone).IsRequired().HasMaxLength(20);
             entity.Property(e => e.SubtotalAmount).HasPrecision(10, 2);
+            entity.Property(e => e.PromotionDiscountAmount).HasPrecision(10, 2);
             entity.Property(e => e.DiscountAmount).HasPrecision(10, 2);
             entity.Property(e => e.TotalAmount).HasPrecision(10, 2);
             entity.Property(e => e.CouponCode).HasMaxLength(32);
@@ -137,6 +140,29 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(e => e.OrderId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<PromotionDeal>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Type).HasConversion<string>().HasMaxLength(20);
+            entity.Property(e => e.MatchMode).HasConversion<string>().HasMaxLength(20);
+            entity.Property(e => e.BundlePrice).HasPrecision(10, 2);
+        });
+
+        modelBuilder.Entity<PromotionDealProduct>(entity =>
+        {
+            entity.HasKey(e => new { e.PromotionDealId, e.ProductId });
+            entity.HasOne(e => e.PromotionDeal)
+                .WithMany(d => d.Products)
+                .HasForeignKey(e => e.PromotionDealId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.Product)
+                .WithMany()
+                .HasForeignKey(e => e.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(e => e.ProductId);
         });
 
         modelBuilder.Entity<OrderStatusHistory>(entity =>

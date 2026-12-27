@@ -18,6 +18,7 @@ public class AdminController : ControllerBase
     private readonly PdfService _pdfService;
     private readonly SiteSettingsService _siteSettingsService;
     private readonly PromotionPopupService _promotionPopupService;
+    private readonly PromotionDealService _promotionDealService;
     private readonly IWebHostEnvironment _env;
     private readonly IConfiguration _config;
 
@@ -30,6 +31,7 @@ public class AdminController : ControllerBase
         PdfService pdfService,
         SiteSettingsService siteSettingsService,
         PromotionPopupService promotionPopupService,
+        PromotionDealService promotionDealService,
         IWebHostEnvironment env,
         IConfiguration config)
     {
@@ -41,6 +43,7 @@ public class AdminController : ControllerBase
         _pdfService = pdfService;
         _siteSettingsService = siteSettingsService;
         _promotionPopupService = promotionPopupService;
+        _promotionDealService = promotionDealService;
         _env = env;
         _config = config;
     }
@@ -363,5 +366,48 @@ public class AdminController : ControllerBase
         [FromServices] CouponService couponService)
     {
         return await couponService.ListCouponsAsync();
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("promotion-deals")]
+    public async Task<ActionResult<List<PromotionDealDto>>> GetPromotionDeals()
+    {
+        return await _promotionDealService.ListAsync();
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("promotion-deals")]
+    public async Task<ActionResult<PromotionDealDto>> CreatePromotionDeal([FromBody] SavePromotionDealDto dto)
+    {
+        try
+        {
+            return await _promotionDealService.CreateAsync(dto);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPut("promotion-deals/{id}")]
+    public async Task<ActionResult<PromotionDealDto>> UpdatePromotionDeal(int id, [FromBody] SavePromotionDealDto dto)
+    {
+        try
+        {
+            var updated = await _promotionDealService.UpdateAsync(id, dto);
+            return updated == null ? NotFound() : Ok(updated);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("promotion-deals/{id}")]
+    public async Task<IActionResult> DeletePromotionDeal(int id)
+    {
+        return await _promotionDealService.DeleteAsync(id) ? NoContent() : NotFound();
     }
 }

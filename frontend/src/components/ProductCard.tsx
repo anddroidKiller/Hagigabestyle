@@ -11,6 +11,8 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import { ProductDto } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import { useCartStore } from '../store/cartStore';
+import PromotionBadge from './PromotionBadge';
+import { promotionLabel } from '../utils/promotionLabel';
 
 interface Props {
   product: ProductDto;
@@ -23,7 +25,8 @@ const hotPulse = keyframes`
 `;
 
 export default function ProductCard({ product }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dealLabel = promotionLabel(product.promotion, i18n.language);
   const { getName, getDescription } = useLocalized();
   const description = getDescription(product);
   const addItem = useCartStore((s) => s.addItem);
@@ -118,6 +121,7 @@ export default function ProductCard({ product }: Props) {
             🎉
           </Typography>
         )}
+        <PromotionBadge promotion={product.promotion} overlay />
         {isHot && (
           <Chip
             icon={<LocalFireDepartmentIcon sx={{ color: '#fff !important' }} />}
@@ -178,9 +182,16 @@ export default function ProductCard({ product }: Props) {
             mt: 1,
           }}
         >
-          <Typography variant="h6" color="primary" sx={{ fontWeight: 700 }}>
-            ₪{product.price.toFixed(2)}
-          </Typography>
+          <Box>
+            <Typography variant="h6" color="primary" sx={{ fontWeight: 700 }}>
+              ₪{product.price.toFixed(2)}
+            </Typography>
+            {dealLabel && (
+              <Typography variant="caption" sx={{ fontWeight: 700, color: '#a67c2d' }}>
+                {dealLabel}
+              </Typography>
+            )}
+          </Box>
 
           {cartQty > 0 && (
             <Box

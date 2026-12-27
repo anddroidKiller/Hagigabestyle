@@ -10,6 +10,7 @@ public class Order
     public string? City { get; set; }
     public ShippingMethod ShippingMethod { get; set; } = ShippingMethod.Delivery;
     public decimal SubtotalAmount { get; set; }
+    public decimal PromotionDiscountAmount { get; set; }
     public decimal DiscountAmount { get; set; }
     public string? CouponCode { get; set; }
     public decimal ShippingFee { get; set; }

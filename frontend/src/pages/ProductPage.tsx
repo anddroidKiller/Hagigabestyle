@@ -12,11 +12,13 @@ import { productsApi, ProductDto } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import { useCartStore } from '../store/cartStore';
 import Seo from '../components/Seo';
+import PromotionBadge from '../components/PromotionBadge';
+import { promotionLabel } from '../utils/promotionLabel';
 import { SITE_URL, absoluteUrl, breadcrumbJsonLd, truncate } from '../utils/seo';
 
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getName, getDescription, getCategoryName } = useLocalized();
   const [product, setProduct] = useState<ProductDto | null>(null);
   const [loading, setLoading] = useState(true);
@@ -161,8 +163,10 @@ export default function ProductPage() {
               alignItems: 'center',
               justifyContent: 'center',
               overflow: 'hidden',
+              position: 'relative',
             }}
           >
+            <PromotionBadge promotion={product.promotion} overlay />
             {activeImage ? (
               <Box
                 component="img"
@@ -259,9 +263,16 @@ export default function ProductPage() {
               mt: 3,
             }}
           >
-            <Typography variant="h3" color="primary" sx={{ fontWeight: 700 }}>
-              ₪{product.price.toFixed(2)}
-            </Typography>
+            <Box>
+              <Typography variant="h3" color="primary" sx={{ fontWeight: 700 }}>
+                ₪{product.price.toFixed(2)}
+              </Typography>
+              {promotionLabel(product.promotion, i18n.language) && (
+                <Typography sx={{ fontWeight: 700, color: '#a67c2d' }}>
+                  {promotionLabel(product.promotion, i18n.language)}
+                </Typography>
+              )}
+            </Box>
 
             {cartQty > 0 && (
               <Box

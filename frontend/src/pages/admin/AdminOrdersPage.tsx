@@ -456,6 +456,17 @@ export default function AdminOrdersPage() {
                   {item.nameHe} x{item.quantity} - ₪{(item.unitPrice * item.quantity).toFixed(2)}
                 </Typography>
               ))}
+              {selectedOrder.promotionDiscountAmount > 0 && (
+                <Typography variant="body2" color="success.main" sx={{ mt: 1 }}>
+                  {t('cart.promotionDiscount')}: -₪{selectedOrder.promotionDiscountAmount.toFixed(2)}
+                </Typography>
+              )}
+              {selectedOrder.discountAmount > 0 && (
+                <Typography variant="body2" color="success.main">
+                  {t('checkout.discount')}
+                  {selectedOrder.couponCode ? ` (${selectedOrder.couponCode})` : ''}: -₪{selectedOrder.discountAmount.toFixed(2)}
+                </Typography>
+              )}
               <Typography variant="h6" color="primary" sx={{ mt: 2 }}>
                 {t('common.total')}: ₪{selectedOrder.totalAmount.toFixed(2)}
               </Typography>

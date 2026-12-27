@@ -9,11 +9,13 @@ public class OrderService
 {
     private readonly AppDbContext _db;
     private readonly CouponService _couponService;
+    private readonly PromotionDealService _promotionDeals;
 
-    public OrderService(AppDbContext db, CouponService couponService)
+    public OrderService(AppDbContext db, CouponService couponService, PromotionDealService promotionDeals)
     {
         _db = db;
         _couponService = couponService;
+        _promotionDeals = promotionDeals;
     }
 
     public async Task<CreateOrderResultDto> CreateAsync(CreateOrderDto dto)
@@ -48,6 +50,10 @@ public class OrderService
             });
         }
 
+        var promotionDiscount = await _promotionDeals.CalculateDiscountAsync(
+            dto.Items.Where(i => i.ProductId.HasValue).Select(i => (i.ProductId!.Value, i.Quantity)));
+        var afterPromotion = subtotalAmount - promotionDiscount;
+
         decimal discountAmount = 0;
         string? couponCode = null;
         PromotionCoupon? couponToMark = null;
@@ -56,14 +62,14 @@ public class OrderService
         {
             var resolved = await _couponService.ResolveForOrderAsync(
                 dto.CouponCode,
-                subtotalAmount,
+                afterPromotion,
                 dto.CustomerEmail);
             discountAmount = resolved.DiscountAmount;
             couponCode = resolved.NormalizedCode;
             couponToMark = resolved.Coupon;
         }
 
-        var merchandiseTotal = subtotalAmount - discountAmount;
+        var merchandiseTotal = afterPromotion - discountAmount;
 
         var settings = await _db.SiteSettings.FirstOrDefaultAsync(s => s.Id == 1);
         var minDelivery = settings?.MinDeliveryOrderAmount ?? 0;
@@ -94,6 +100,7 @@ public class OrderService
             ShippingMethod = dto.ShippingMethod,
             Notes = dto.Notes,
             SubtotalAmount = subtotalAmount,
+            PromotionDiscountAmount = promotionDiscount,
             DiscountAmount = discountAmount,
             CouponCode = couponCode,
             ShippingFee = shippingFee,
@@ -188,11 +195,14 @@ public class OrderService
         var settings = await _db.SiteSettings.FirstOrDefaultAsync(s => s.Id == 1);
         var deliveryFee = settings?.DeliveryFee ?? 0;
         var shippingFee = dto.ShippingMethod == ShippingMethod.Delivery ? deliveryFee : 0m;
-        var merchandiseTotal = totalAmount - order.DiscountAmount;
+        var promotionDiscount = await _promotionDeals.CalculateDiscountAsync(
+            newItems.Where(i => i.ProductId.HasValue).Select(i => (i.ProductId!.Value, i.Quantity)));
+        var merchandiseTotal = totalAmount - promotionDiscount - order.DiscountAmount;
 
         _db.OrderItems.RemoveRange(order.OrderItems);
         order.OrderItems = newItems;
         order.SubtotalAmount = totalAmount;
+        order.PromotionDiscountAmount = promotionDiscount;
         order.ShippingFee = shippingFee;
         order.TotalAmount = merchandiseTotal + shippingFee;
         order.ShippingMethod = dto.ShippingMethod;
@@ -378,6 +388,7 @@ public class OrderService
         City = o.City,
         ShippingMethod = o.ShippingMethod.ToString(),
         SubtotalAmount = o.SubtotalAmount,
+        PromotionDiscountAmount = o.PromotionDiscountAmount,
         DiscountAmount = o.DiscountAmount,
         CouponCode = o.CouponCode,
         ShippingFee = o.ShippingFee,

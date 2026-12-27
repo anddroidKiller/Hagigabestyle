@@ -8,6 +8,7 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { useCartStore } from '../store/cartStore';
+import { useCartPricing } from '../hooks/useCartPricing';
 import { useLocalized } from '../hooks/useLocalized';
 import Seo from '../components/Seo';
 
@@ -15,7 +16,8 @@ export default function CartPage() {
   const { t } = useTranslation();
   const { getName } = useLocalized();
   const navigate = useNavigate();
-  const { items, updateQuantity, removeItem, clearCart, totalPrice } = useCartStore();
+  const { items, updateQuantity, removeItem, clearCart } = useCartStore();
+  const { promotionDiscount, payableTotal } = useCartPricing();
 
   if (items.length === 0) {
     return (
@@ -114,12 +116,22 @@ export default function CartPage() {
 
         <Divider sx={{ my: 2 }} />
 
+        {promotionDiscount > 0 && (
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+            <Typography color="success.main" sx={{ fontWeight: 600 }}>
+              {t('cart.promotionDiscount')}
+            </Typography>
+            <Typography color="success.main" sx={{ fontWeight: 700 }}>
+              -₪{promotionDiscount.toFixed(2)}
+            </Typography>
+          </Box>
+        )}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="h5" sx={{ fontWeight: 700 }}>
             {t('cart.subtotal')}:
           </Typography>
           <Typography variant="h5" color="primary" sx={{ fontWeight: 700 }}>
-            ₪{totalPrice().toFixed(2)}
+            ₪{payableTotal.toFixed(2)}
           </Typography>
         </Box>
       </Paper>

@@ -53,6 +53,16 @@ export interface ProductDto {
   /** True when more than 5 units were sold in the last 30 days */
   isHot: boolean;
   isActive: boolean;
+  promotion?: ProductPromotionDto | null;
+}
+
+export interface ProductPromotionDto {
+  id: number;
+  name: string;
+  type: 'OnePlusOne' | 'Bundle' | string;
+  bundleSize: number;
+  bundlePrice?: number | null;
+  matchMode: 'SameProduct' | 'Mix' | string;
 }
 
 export interface UpdateInventoryDto {
@@ -93,6 +103,7 @@ export interface OrderDto {
   city?: string;
   shippingMethod: ShippingMethod;
   subtotalAmount: number;
+  promotionDiscountAmount: number;
   discountAmount: number;
   couponCode?: string;
   shippingFee: number;
@@ -291,6 +302,48 @@ export const promotionPopupApi = {
     api.post<NewsletterSubscriberDto>('/promotion-popup/subscribe', dto).then((r) => r.data),
 };
 
+export interface PromotionDealProductDto {
+  productId: number;
+  nameHe: string;
+  nameEn: string;
+  barcode?: string;
+  price: number;
+}
+
+export interface PromotionDealDto {
+  id: number;
+  name: string;
+  type: 'OnePlusOne' | 'Bundle' | string;
+  bundleSize: number;
+  bundlePrice?: number | null;
+  matchMode: 'SameProduct' | 'Mix' | string;
+  isActive: boolean;
+  createdAt: string;
+  products: PromotionDealProductDto[];
+}
+
+export interface SavePromotionDealDto {
+  name: string;
+  type: 'OnePlusOne' | 'Bundle';
+  bundleSize: number;
+  bundlePrice?: number | null;
+  matchMode: 'SameProduct' | 'Mix';
+  isActive: boolean;
+  productIds: number[];
+}
+
+export interface PromotionQuoteDto {
+  catalogSubtotal: number;
+  promotionDiscount: number;
+  payableSubtotal: number;
+}
+
+export const promotionsApi = {
+  active: () => api.get<PromotionDealDto[]>('/promotions/active').then((r) => r.data),
+  quote: (items: { productId: number; quantity: number }[]) =>
+    api.post<PromotionQuoteDto>('/promotions/quote', { items }).then((r) => r.data),
+};
+
 export const couponsApi = {
   validate: (dto: ValidateCouponDto) =>
     api.post<ValidateCouponResult>('/coupons/validate', dto).then((r) => r.data),
@@ -355,6 +408,13 @@ export const adminApi = {
     api.get<NewsletterSubscriberDto[]>('/admin/newsletter-subscribers').then((r) => r.data),
   getPromotionCoupons: () =>
     api.get<PromotionCouponDto[]>('/admin/promotion-coupons').then((r) => r.data),
+  getPromotionDeals: () =>
+    api.get<PromotionDealDto[]>('/admin/promotion-deals').then((r) => r.data),
+  createPromotionDeal: (dto: SavePromotionDealDto) =>
+    api.post<PromotionDealDto>('/admin/promotion-deals', dto).then((r) => r.data),
+  updatePromotionDeal: (id: number, dto: SavePromotionDealDto) =>
+    api.put<PromotionDealDto>(`/admin/promotion-deals/${id}`, dto).then((r) => r.data),
+  deletePromotionDeal: (id: number) => api.delete(`/admin/promotion-deals/${id}`),
 };
 
 export default api;

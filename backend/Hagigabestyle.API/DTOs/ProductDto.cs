@@ -28,6 +28,17 @@ public class ProductDto
     // Marked "hot" when more than 5 units were sold in the last 30 days.
     public bool IsHot { get; set; }
     public bool IsActive { get; set; }
+    public ProductPromotionDto? Promotion { get; set; }
+}
+
+public class ProductPromotionDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public int BundleSize { get; set; }
+    public decimal? BundlePrice { get; set; }
+    public string MatchMode { get; set; } = string.Empty;
 }
 
 public class CreateProductDto

@@ -201,6 +201,10 @@ namespace Hagigabestyle.API.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("PromotionDiscountAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
                     b.Property<string>("ShippingAddress")
                         .HasColumnType("text");
 
@@ -750,6 +754,62 @@ namespace Hagigabestyle.API.Migrations
                     b.ToTable("PromotionCoupons");
                 });
 
+            modelBuilder.Entity("Hagigabestyle.API.Models.PromotionDeal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("BundlePrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int>("BundleSize")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MatchMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PromotionDeals");
+                });
+
+            modelBuilder.Entity("Hagigabestyle.API.Models.PromotionDealProduct", b =>
+                {
+                    b.Property<int>("PromotionDealId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("PromotionDealId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("PromotionDealProducts");
+                });
+
             modelBuilder.Entity("Hagigabestyle.API.Models.PromotionPopupSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -902,6 +962,25 @@ namespace Hagigabestyle.API.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("Hagigabestyle.API.Models.PromotionDealProduct", b =>
+                {
+                    b.HasOne("Hagigabestyle.API.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Hagigabestyle.API.Models.PromotionDeal", "PromotionDeal")
+                        .WithMany("Products")
+                        .HasForeignKey("PromotionDealId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("PromotionDeal");
+                });
+
             modelBuilder.Entity("Hagigabestyle.API.Models.Category", b =>
                 {
                     b.Navigation("Products");
@@ -920,6 +999,11 @@ namespace Hagigabestyle.API.Migrations
             modelBuilder.Entity("Hagigabestyle.API.Models.Product", b =>
                 {
                     b.Navigation("PackageItems");
+                });
+
+            modelBuilder.Entity("Hagigabestyle.API.Models.PromotionDeal", b =>
+                {
+                    b.Navigation("Products");
                 });
 #pragma warning restore 612, 618
         }

@@ -17,6 +17,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import BuildCircleIcon from '@mui/icons-material/BuildCircle';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CampaignIcon from '@mui/icons-material/Campaign';
+import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import TuneIcon from '@mui/icons-material/Tune';
 import { useAuthStore } from '../../store/authStore';
 import { useSiteSettingsStore } from '../../store/siteSettingsStore';
@@ -78,6 +79,7 @@ export default function AdminLayout() {
     { label: t('admin.manageInventory'), path: '/admin/inventory', icon: <Inventory2Icon /> },
     { label: t('admin.managePackages'), path: '/admin/packages', icon: <CardGiftcardIcon /> },
     { label: t('admin.manageOrders'), path: '/admin/orders', icon: <ShoppingBagIcon /> },
+    { label: t('admin.manageDeals'), path: '/admin/deals', icon: <LocalOfferIcon /> },
     { label: t('admin.managePromotion'), path: '/admin/promotion', icon: <CampaignIcon /> },
   ];
 

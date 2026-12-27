@@ -99,6 +99,7 @@ builder.Services.AddScoped<PdfService>();
 builder.Services.AddScoped<SiteSettingsService>();
 builder.Services.AddScoped<CouponService>();
 builder.Services.AddScoped<PromotionPopupService>();
+builder.Services.AddScoped<PromotionDealService>();
 builder.Services.AddScoped<SeoService>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>

@@ -170,7 +170,7 @@ export default function OrderConfirmationPage() {
             </Box>
           ))}
 
-          {(order.discountAmount > 0 || order.shippingFee > 0) && (
+          {(order.promotionDiscountAmount > 0 || order.discountAmount > 0 || order.shippingFee > 0) && (
             <>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
                 <Typography variant="body2" color="text.secondary">
@@ -178,6 +178,16 @@ export default function OrderConfirmationPage() {
                 </Typography>
                 <Typography variant="body2">₪{order.subtotalAmount.toFixed(2)}</Typography>
               </Box>
+              {order.promotionDiscountAmount > 0 && (
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
+                  <Typography variant="body2" color="success.main">
+                    {t('cart.promotionDiscount')}
+                  </Typography>
+                  <Typography variant="body2" color="success.main">
+                    -₪{order.promotionDiscountAmount.toFixed(2)}
+                  </Typography>
+                </Box>
+              )}
               {order.discountAmount > 0 && (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
                   <Typography variant="body2" color="success.main">

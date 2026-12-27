@@ -8,6 +8,7 @@ namespace Hagigabestyle.API.Services;
 public class ProductService
 {
     private readonly AppDbContext _db;
+    private readonly PromotionDealService _deals;
 
     // A product is "hot" when MORE than this many units were sold in the trailing window.
     public const int HotThreshold = 5;
@@ -22,7 +23,11 @@ public class ProductService
         OrderStatus.Delivered,
     };
 
-    public ProductService(AppDbContext db) => _db = db;
+    public ProductService(AppDbContext db, PromotionDealService deals)
+    {
+        _db = db;
+        _deals = deals;
+    }
 
     public async Task<List<ProductDto>> GetAllAsync(int? categoryId = null, bool activeOnly = true)
     {
@@ -36,7 +41,9 @@ public class ProductService
 
         var ids = products.Select(p => p.Id).ToList();
         var salesByProduct = await GetMonthlySalesAsync(ids);
-        return products.Select(p => MapToDto(p, salesByProduct.GetValueOrDefault(p.Id, 0))).ToList();
+        var dtos = products.Select(p => MapToDto(p, salesByProduct.GetValueOrDefault(p.Id, 0))).ToList();
+        await _deals.AttachAsync(dtos);
+        return dtos;
     }
 
     public async Task<List<ProductDto>> GetHotAsync(int limit = 8)
@@ -63,10 +70,12 @@ public class ProductService
             .ToListAsync();
 
         var salesLookup = hotIds.ToDictionary(x => x.ProductId, x => x.Sold);
-        return products
+        var dtos = products
             .OrderByDescending(p => salesLookup.GetValueOrDefault(p.Id, 0))
             .Select(p => MapToDto(p, salesLookup.GetValueOrDefault(p.Id, 0)))
             .ToList();
+        await _deals.AttachAsync(dtos);
+        return dtos;
     }
 
     public async Task<ProductDto?> GetByIdAsync(int id)
@@ -76,7 +85,9 @@ public class ProductService
             .FirstOrDefaultAsync(p => p.Id == id);
         if (product == null) return null;
         var sales = await GetMonthlySalesAsync(new List<int> { id });
-        return MapToDto(product, sales.GetValueOrDefault(id, 0));
+        var dto = MapToDto(product, sales.GetValueOrDefault(id, 0));
+        await _deals.AttachAsync(new[] { dto });
+        return dto;
     }
 
     public async Task<List<ProductDto>> SearchAsync(string? query, int limit = 20)
@@ -115,7 +126,9 @@ public class ProductService
 
         var ids = ranked.Select(p => p.Id).ToList();
         var sales = await GetMonthlySalesAsync(ids);
-        return ranked.Select(p => MapToDto(p, sales.GetValueOrDefault(p.Id, 0))).ToList();
+        var dtos = ranked.Select(p => MapToDto(p, sales.GetValueOrDefault(p.Id, 0))).ToList();
+        await _deals.AttachAsync(dtos);
+        return dtos;
     }
 
     private static string EscapeLike(string value) =>

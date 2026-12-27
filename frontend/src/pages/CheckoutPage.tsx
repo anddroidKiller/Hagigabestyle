@@ -12,6 +12,7 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PlaceIcon from '@mui/icons-material/Place';
 import { useCartStore } from '../store/cartStore';
+import { useCartPricing } from '../hooks/useCartPricing';
 import {
   ordersApi, couponsApi, siteSettingsApi, CreateOrderDto, ShippingMethod, ValidateCouponResult, SiteSettingsDto,
 } from '../services/api';
@@ -31,7 +32,8 @@ interface FormData {
 export default function CheckoutPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { items, totalPrice, clearCart } = useCartStore();
+  const { items, clearCart } = useCartStore();
+  const { promotionDiscount, payableTotal } = useCartPricing();
   const [submitting, setSubmitting] = useState(false);
   const leavingPage = useRef(false);
   const [error, setError] = useState('');
@@ -47,7 +49,7 @@ export default function CheckoutPage() {
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>();
   const customerEmail = watch('customerEmail');
-  const subtotal = totalPrice();
+  const subtotal = payableTotal;
 
   useEffect(() => {
     siteSettingsApi.getStatus().then((s) => setCheckoutSettings({
@@ -386,7 +388,17 @@ export default function CheckoutPage() {
               </Box>
             ))}
             <Divider sx={{ my: 2 }} />
-            {(couponResult?.valid || shippingFee > 0) && (
+            {promotionDiscount > 0 && (
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                <Typography variant="body2" color="success.main">
+                  {t('cart.promotionDiscount')}
+                </Typography>
+                <Typography variant="body2" color="success.main">
+                  -₪{promotionDiscount.toFixed(2)}
+                </Typography>
+              </Box>
+            )}
+            {(couponResult?.valid || shippingFee > 0 || promotionDiscount > 0) && (
               <>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                   <Typography variant="body2" color="text.secondary">

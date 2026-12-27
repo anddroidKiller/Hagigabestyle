@@ -11,6 +11,7 @@ import TranslateIcon from '@mui/icons-material/Translate';
 import CloseIcon from '@mui/icons-material/Close';
 import BuildCircleIcon from '@mui/icons-material/BuildCircle';
 import { useCartStore } from '../store/cartStore';
+import { useCartPricing } from '../hooks/useCartPricing';
 import { useAuthStore } from '../store/authStore';
 import { useSiteSettingsStore } from '../store/siteSettingsStore';
 import ContactFabs from './ContactFabs';
@@ -25,6 +26,7 @@ export default function Layout() {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const totalItems = useCartStore((s) => s.totalItems());
+  const { payableTotal } = useCartPricing();
   const isAdmin = useAuthStore((s) => s.isAuthenticated);
   const isMaintenanceMode = useSiteSettingsStore((s) => s.isMaintenanceMode);
   const showAdminPreviewBanner = isAdmin && isMaintenanceMode;
@@ -205,7 +207,7 @@ export default function Layout() {
         >
           <ShoppingCartIcon />
           <Typography sx={{ fontWeight: 600 }}>
-            {t('common.cart')} ({totalItems}) - ₪{useCartStore.getState().totalPrice().toFixed(2)}
+            {t('common.cart')} ({totalItems}) - ₪{payableTotal.toFixed(2)}
           </Typography>
         </Box>
       )}
