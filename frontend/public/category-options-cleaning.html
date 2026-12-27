@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>אופציות תמונה — מוצרי נקיון הבית כביסכל</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --card-w: 220px; --img-h: 132px; --radius: 12px; --shadow: 0 4px 20px rgba(0,0,0,.08); }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Rubik, system-ui, sans-serif;
+      margin: 0;
+      padding: 32px 24px 48px;
+      background: #faf8f5;
+      color: #2d2a26;
+    }
+    h1 { font-size: 1.5rem; margin: 0 0 8px; }
+    p.lead { margin: 0 0 24px; color: #666; font-size: 0.95rem; max-width: 840px; line-height: 1.55; }
+    h2 { font-size: 1.15rem; margin: 28px 0 12px; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .option-tag {
+      font-size: 0.8rem;
+      color: #a67c52;
+      font-weight: 700;
+      margin: 0;
+    }
+    .card {
+      width: var(--card-w);
+      background: #fff;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .card .img { height: var(--img-h); background-size: cover; background-position: center; }
+    .card .body { padding: 12px 10px 14px; }
+    .card .title { font-weight: 600; font-size: 0.95rem; margin: 0 0 4px; }
+    .card .meta { font-size: 0.8rem; color: #888; margin: 0; }
+    .full {
+      width: min(100%, 520px);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <h1>מוצרי נקיון הבית כביסכל — בחר תמונה</h1>
+  <p class="lead">שש אופציות. למעלה הכרטיס כמו באתר, ומתחת התמונה המלאה. כתוב לי את האות שבחרת.</p>
+
+  <div id="sections"></div>
+
+  <script>
+    const BASE = '/category-options-cleaning';
+    const options = [
+      { letter: 'א', file: 'cat-cleaning-option-a.jpg', hint: 'שמנת וכחול, בקבוקים, מגבונים ומטליות' },
+      { letter: 'ב', file: 'cat-cleaning-option-b.jpg', hint: 'לבן מינימליסטי' },
+      { letter: 'ג', file: 'cat-cleaning-option-c.jpg', hint: 'זהב ושיש, סגנון בוטיק' },
+      { letter: 'ד', file: 'cat-cleaning-option-d.jpg', hint: 'קרוב למוצרים באתר: כביסה, רצפות, כלים ומגבונים' },
+      { letter: 'ה', file: 'cat-cleaning-option-e.jpg', hint: 'כביסה ובישום, מגבות ולבנדר' },
+      { letter: 'ו', file: 'cat-cleaning-option-f.jpg', hint: 'נייר, מגבונים ומטליות' },
+    ];
+
+    const root = document.getElementById('sections');
+    for (const opt of options) {
+      const h2 = document.createElement('h2');
+      h2.textContent = `אופציה ${opt.letter} — ${opt.hint}`;
+      root.appendChild(h2);
+
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `
+        <section class="option">
+          <p class="option-tag">כרטיס באתר</p>
+          <div class="card">
+            <div class="img" style="background-image:url('${BASE}/${opt.file}')"></div>
+            <div class="body">
+              <p class="title">מוצרי נקיון הבית כביסכל</p>
+              <p class="meta">25 מוצרים</p>
+            </div>
+          </div>
+        </section>
+        <section class="option">
+          <p class="option-tag">תמונה מלאה</p>
+          <img class="full" src="${BASE}/${opt.file}" alt="אופציה ${opt.letter}" />
+        </section>
+      `;
+      root.appendChild(row);
+    }
+  </script>
+</body>
+</html>
