@@ -14,7 +14,7 @@ public class SeoService
 
     private static readonly JsonSerializerOptions JsonLdOptions = new()
     {
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Encoder = JavaScriptEncoder.Default,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 

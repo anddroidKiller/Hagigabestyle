@@ -18,6 +18,9 @@ public class Order
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public string? TranzilaTransactionId { get; set; }
     public string? Notes { get; set; }
+    public string PublicToken { get; set; } = string.Empty;
+    public bool StockReserved { get; set; }
+    public bool AcceptedCancellationPolicy { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();

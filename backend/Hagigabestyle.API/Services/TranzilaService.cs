@@ -34,6 +34,21 @@ public class TranzilaService
         return $"https://direct.tranzila.com/{terminalName}/iframenew.php?{qs}";
     }
 
+    public bool VerifyCallbackSecret(Dictionary<string, string> callbackData)
+    {
+        var expected = _config["Tranzila:CallbackSecret"];
+        if (string.IsNullOrWhiteSpace(expected))
+            return false;
+
+        if (!callbackData.TryGetValue("CallbackSecret", out var provided) || string.IsNullOrEmpty(provided))
+            return false;
+
+        var left = System.Text.Encoding.UTF8.GetBytes(expected);
+        var right = System.Text.Encoding.UTF8.GetBytes(provided);
+        return left.Length == right.Length
+            && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(left, right);
+    }
+
     public bool VerifyCallback(Dictionary<string, string> callbackData)
     {
         if (!callbackData.TryGetValue("Response", out var response))

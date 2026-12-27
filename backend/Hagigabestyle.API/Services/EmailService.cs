@@ -1,3 +1,5 @@
+using System.Net;
+using MailKit;
 using MailKit.Net.Smtp;
 using MimeKit;
 using Hagigabestyle.API.DTOs;
@@ -54,7 +56,7 @@ public class EmailService
                         <p style="margin:8px 0 0;opacity:0.95;">תודה שנרשמת לרשימת התפוצה</p>
                     </div>
                     <div style="padding:28px;direction:rtl;text-align:right;">
-                        <p style="font-size:17px;color:#333;">שלום {customerName},</p>
+                        <p style="font-size:17px;color:#333;">שלום {WebUtility.HtmlEncode(customerName)},</p>
                         <p style="color:#666;">הנה קופון ההנחה שלך לרכישה באתר (שימוש חד־פעמי):</p>
                         <div style="margin:24px 0;padding:20px;background:#f9f7f2;border-radius:10px;text-align:center;border:2px dashed #c9a54e;">
                             <p style="margin:0 0 8px;color:#888;font-size:14px;">קוד קופון</p>
@@ -172,8 +174,8 @@ public class EmailService
         var itemRows = string.Join("", order.Items.Select(item =>
             $"""
             <tr>
-                <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;direction:ltr;font-family:monospace;color:#888;font-size:12px;">{(item.Barcode ?? "—")}</td>
-                <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right;direction:rtl;">{item.NameHe}</td>
+                <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;direction:ltr;font-family:monospace;color:#888;font-size:12px;">{WebUtility.HtmlEncode(item.Barcode ?? "—")}</td>
+                <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right;direction:rtl;">{WebUtility.HtmlEncode(item.NameHe)}</td>
                 <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;">{item.Quantity}</td>
                 <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;">₪{item.UnitPrice:F2}</td>
                 <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;">₪{(item.UnitPrice * item.Quantity):F2}</td>
@@ -194,7 +196,7 @@ public class EmailService
 
                 <!-- Content -->
                 <div style="padding:30px;direction:rtl;text-align:right;">
-                    <p style="font-size:18px;color:#333;direction:rtl;text-align:right;">שלום {order.CustomerName},</p>
+                    <p style="font-size:18px;color:#333;direction:rtl;text-align:right;">שלום {WebUtility.HtmlEncode(order.CustomerName)},</p>
                     <p style="color:#666;direction:rtl;text-align:right;">תודה על הזמנתך! להלן פרטי ההזמנה:</p>
 
                     <!-- Order Info -->
@@ -210,12 +212,12 @@ public class EmailService
                             </tr>
                             <tr>
                                 <td style="padding:4px 0;color:#888;text-align:right;">טלפון:</td>
-                                <td style="padding:4px 0;text-align:right;"><span dir="ltr" style="unicode-bidi:isolate;display:inline-block;">{order.CustomerPhone}</span></td>
+                                <td style="padding:4px 0;text-align:right;"><span dir="ltr" style="unicode-bidi:isolate;display:inline-block;">{WebUtility.HtmlEncode(order.CustomerPhone)}</span></td>
                             </tr>
                             {(string.IsNullOrEmpty(order.ShippingAddress) ? "" : $"""
                             <tr>
                                 <td style="padding:4px 0;color:#888;text-align:right;">כתובת משלוח:</td>
-                                <td style="padding:4px 0;text-align:right;">{order.ShippingAddress}, {order.City}</td>
+                                <td style="padding:4px 0;text-align:right;">{WebUtility.HtmlEncode(order.ShippingAddress)}, {WebUtility.HtmlEncode(order.City)}</td>
                             </tr>
                             """)}
                         </table>
@@ -237,10 +239,11 @@ public class EmailService
                         </tbody>
                     </table>
 
-                    {(order.DiscountAmount > 0 || order.ShippingFee > 0 ? $"""
+                    {(order.PromotionDiscountAmount > 0 || order.DiscountAmount > 0 || order.ShippingFee > 0 ? $"""
                     <div style="text-align:right;margin:12px 0;padding:12px;background:#f9f7f2;border-radius:8px;direction:rtl;">
                         <p style="margin:4px 0;color:#666;">סכום ביניים: ₪{order.SubtotalAmount:F2}</p>
-                        {(order.DiscountAmount > 0 ? $"""<p style="margin:4px 0;color:#2e7d32;">הנחה ({order.CouponCode}): -₪{order.DiscountAmount:F2}</p>""" : "")}
+                        {(order.PromotionDiscountAmount > 0 ? $"""<p style="margin:4px 0;color:#2e7d32;">הנחת מבצע: -₪{order.PromotionDiscountAmount:F2}</p>""" : "")}
+                        {(order.DiscountAmount > 0 ? $"""<p style="margin:4px 0;color:#2e7d32;">הנחה ({WebUtility.HtmlEncode(order.CouponCode)}): -₪{order.DiscountAmount:F2}</p>""" : "")}
                         {(order.ShippingFee > 0 ? $"""<p style="margin:4px 0;color:#666;">משלוח: ₪{order.ShippingFee:F2}</p>""" : "")}
                     </div>
                     """ : "")}
@@ -251,7 +254,7 @@ public class EmailService
 
                     {(string.IsNullOrEmpty(order.Notes) ? "" : $"""
                     <div style="margin:16px 0;padding:12px;background:#fff3cd;border-radius:8px;direction:rtl;text-align:right;">
-                        <strong>הערות:</strong> {order.Notes}
+                        <strong>הערות:</strong> {WebUtility.HtmlEncode(order.Notes)}
                     </div>
                     """)}
 

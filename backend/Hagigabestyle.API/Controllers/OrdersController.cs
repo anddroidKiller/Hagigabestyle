@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Hagigabestyle.API.DTOs;
 using Hagigabestyle.API.Models;
 using Hagigabestyle.API.Services;
@@ -25,6 +26,7 @@ public class OrdersController : ControllerBase
         _configuration = configuration;
     }
 
+    [EnableRateLimiting("public-write")]
     [HttpPost]
     public async Task<ActionResult<CreateOrderResultDto>> Create([FromBody] CreateOrderDto dto)
     {
@@ -45,27 +47,34 @@ public class OrdersController : ControllerBase
         }
         else
         {
-            result.PaymentUrl = $"/api/payments/hyp-go/{result.OrderId}";
+            result.PaymentUrl = $"/api/payments/hyp-go/{result.OrderId}?token={Uri.EscapeDataString(result.PublicToken)}";
         }
 
         return Ok(result);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<OrderDto>> GetById(int id)
+    public async Task<ActionResult<OrderDto>> GetById(int id, [FromQuery] string? token)
     {
-        var order = await _orderService.GetByIdAsync(id);
+        var order = await _orderService.GetPublicByIdAsync(id, token);
         return order == null ? NotFound() : Ok(order);
     }
 
     [HttpGet("{id}/receipt")]
-    public async Task<IActionResult> GetReceipt(int id, [FromServices] PdfService pdfService)
+    public async Task<IActionResult> GetReceipt(int id, [FromQuery] string? token, [FromServices] PdfService pdfService)
     {
-        var order = await _orderService.GetByIdAsync(id);
-        if (order == null || !string.Equals(order.Status, nameof(OrderStatus.Paid), StringComparison.OrdinalIgnoreCase))
+        var order = await _orderService.GetPublicByIdAsync(id, token);
+        if (order == null || !IsPaidOrLater(order.Status))
             return NotFound();
 
         var pdf = pdfService.GenerateReceiptPdf(order);
         return File(pdf, "application/pdf", $"order-{id}-receipt.pdf");
     }
+
+    private static bool IsPaidOrLater(string status) =>
+        status is nameof(OrderStatus.Paid)
+            or nameof(OrderStatus.Processing)
+            or nameof(OrderStatus.Ready)
+            or nameof(OrderStatus.Shipped)
+            or nameof(OrderStatus.Delivered);
 }

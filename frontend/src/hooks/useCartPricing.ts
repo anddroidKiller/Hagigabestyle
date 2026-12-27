@@ -1,9 +1,36 @@
 import { useEffect, useMemo, useState } from 'react';
-import { promotionsApi } from '../services/api';
+import { packagesApi, productsApi, promotionsApi } from '../services/api';
 import { useCartStore } from '../store/cartStore';
 
 export function useCartPricing() {
   const items = useCartStore((s) => s.items);
+  const refreshPrices = useCartStore((s) => s.refreshPrices);
+  const itemIds = items.map((item) => item.id).join('|');
+
+  useEffect(() => {
+    let cancelled = false;
+    const current = useCartStore.getState().items;
+    const productIds = [...new Set(current.map((item) => item.productId).filter((id): id is number => !!id))];
+    const packageIds = [...new Set(current.map((item) => item.packageId).filter((id): id is number => !!id))];
+    if (productIds.length === 0 && packageIds.length === 0) return;
+
+    Promise.all([
+      Promise.all(productIds.map((id) => productsApi.getById(id).catch(() => null))),
+      Promise.all(packageIds.map((id) => packagesApi.getById(id).catch(() => null))),
+    ]).then(([products, packages]) => {
+      if (cancelled) return;
+      const prices: Record<string, number> = {};
+      products.forEach((product) => {
+        if (product) prices[`product-${product.id}`] = product.price;
+      });
+      packages.forEach((pkg) => {
+        if (pkg) prices[`package-${pkg.id}`] = pkg.price;
+      });
+      refreshPrices(prices);
+    });
+
+    return () => { cancelled = true; };
+  }, [itemIds, refreshPrices]);
   const catalogTotal = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [items],

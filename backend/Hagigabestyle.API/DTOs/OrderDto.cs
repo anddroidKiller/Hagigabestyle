@@ -45,6 +45,7 @@ public class PickListItemDto
     public string? LocationStore { get; set; }
     public string? LocationWarehouse { get; set; }
     public int Quantity { get; set; }
+    public int PickedQuantity { get; set; }
 }
 
 public class CreateOrderDto
@@ -57,6 +58,7 @@ public class CreateOrderDto
     public ShippingMethod ShippingMethod { get; set; } = ShippingMethod.Delivery;
     public string? Notes { get; set; }
     public string? CouponCode { get; set; }
+    public bool AcceptCancellationPolicy { get; set; }
     public List<CreateOrderItemDto> Items { get; set; } = new();
 }
 
@@ -84,8 +86,15 @@ public class UpdateOrderStatusDto
 public class CreateOrderResultDto
 {
     public int OrderId { get; set; }
+    public string PublicToken { get; set; } = string.Empty;
     public decimal TotalAmount { get; set; }
     public string? PaymentUrl { get; set; }
+}
+
+public class SavePickProgressDto
+{
+    public int ProductId { get; set; }
+    public int PickedQuantity { get; set; }
 }
 
 public class OrderStatusHistoryDto

@@ -171,6 +171,9 @@ namespace Hagigabestyle.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AcceptedCancellationPolicy")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("City")
                         .HasColumnType("text");
 
@@ -205,6 +208,11 @@ namespace Hagigabestyle.API.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
+                    b.Property<string>("PublicToken")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("ShippingAddress")
                         .HasColumnType("text");
 
@@ -221,6 +229,9 @@ namespace Hagigabestyle.API.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<bool>("StockReserved")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("SubtotalAmount")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
@@ -233,6 +244,9 @@ namespace Hagigabestyle.API.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PublicToken")
+                        .IsUnique();
 
                     b.ToTable("Orders");
                 });
@@ -270,6 +284,24 @@ namespace Hagigabestyle.API.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("Hagigabestyle.API.Models.OrderPickProgress", b =>
+                {
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PickedQuantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("OrderId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OrderPickProgress");
                 });
 
             modelBuilder.Entity("Hagigabestyle.API.Models.OrderStatusHistory", b =>
@@ -900,6 +932,25 @@ namespace Hagigabestyle.API.Migrations
                     b.Navigation("Order");
 
                     b.Navigation("Package");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Hagigabestyle.API.Models.OrderPickProgress", b =>
+                {
+                    b.HasOne("Hagigabestyle.API.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Hagigabestyle.API.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
 
                     b.Navigation("Product");
                 });

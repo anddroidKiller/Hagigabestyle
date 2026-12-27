@@ -108,7 +108,7 @@ public class PromotionDealService
         var productIds = quantities.Keys.ToList();
         var prices = await _db.Products
             .AsNoTracking()
-            .Where(p => productIds.Contains(p.Id))
+            .Where(p => productIds.Contains(p.Id) && p.IsActive)
             .ToDictionaryAsync(p => p.Id, p => p.Price);
 
         var deals = await _db.PromotionDeals
@@ -118,11 +118,13 @@ public class PromotionDealService
             .ToListAsync();
 
         decimal discount = 0;
+        var claimed = new HashSet<int>();
         foreach (var deal in deals)
         {
             var units = new List<decimal>();
             foreach (var link in deal.Products)
             {
+                if (claimed.Contains(link.ProductId)) continue;
                 if (!quantities.TryGetValue(link.ProductId, out var qty)) continue;
                 if (!prices.TryGetValue(link.ProductId, out var price)) continue;
                 for (var i = 0; i < qty; i++) units.Add(price);
@@ -133,15 +135,22 @@ public class PromotionDealService
             {
                 foreach (var group in deal.Products)
                 {
+                    if (claimed.Contains(group.ProductId)) continue;
                     if (!quantities.TryGetValue(group.ProductId, out var qty)) continue;
                     if (!prices.TryGetValue(group.ProductId, out var price)) continue;
                     var same = Enumerable.Repeat(price, qty).ToList();
                     discount += DiscountForUnits(same, deal);
+                    claimed.Add(group.ProductId);
                 }
             }
             else
             {
                 discount += DiscountForUnits(units, deal);
+                foreach (var link in deal.Products)
+                {
+                    if (quantities.ContainsKey(link.ProductId) && prices.ContainsKey(link.ProductId))
+                        claimed.Add(link.ProductId);
+                }
             }
         }
 

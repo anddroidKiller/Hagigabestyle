@@ -29,7 +29,7 @@ public class ProductService
         _deals = deals;
     }
 
-    public async Task<List<ProductDto>> GetAllAsync(int? categoryId = null, bool activeOnly = true)
+    public async Task<List<ProductDto>> GetAllAsync(int? categoryId = null, bool activeOnly = true, bool includeInternal = false)
     {
         var query = _db.Products.Include(p => p.Category).AsQueryable();
         if (activeOnly) query = query.Where(p => p.IsActive);
@@ -41,7 +41,7 @@ public class ProductService
 
         var ids = products.Select(p => p.Id).ToList();
         var salesByProduct = await GetMonthlySalesAsync(ids);
-        var dtos = products.Select(p => MapToDto(p, salesByProduct.GetValueOrDefault(p.Id, 0))).ToList();
+        var dtos = products.Select(p => MapToDto(p, salesByProduct.GetValueOrDefault(p.Id, 0), includeInternal)).ToList();
         await _deals.AttachAsync(dtos);
         return dtos;
     }
@@ -72,20 +72,21 @@ public class ProductService
         var salesLookup = hotIds.ToDictionary(x => x.ProductId, x => x.Sold);
         var dtos = products
             .OrderByDescending(p => salesLookup.GetValueOrDefault(p.Id, 0))
-            .Select(p => MapToDto(p, salesLookup.GetValueOrDefault(p.Id, 0)))
+            .Select(p => MapToDto(p, salesLookup.GetValueOrDefault(p.Id, 0), includeInternal: false))
             .ToList();
         await _deals.AttachAsync(dtos);
         return dtos;
     }
 
-    public async Task<ProductDto?> GetByIdAsync(int id)
+    public async Task<ProductDto?> GetByIdAsync(int id, bool activeOnly = false, bool includeInternal = false)
     {
         var product = await _db.Products
             .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Id == id);
         if (product == null) return null;
+        if (activeOnly && !product.IsActive) return null;
         var sales = await GetMonthlySalesAsync(new List<int> { id });
-        var dto = MapToDto(product, sales.GetValueOrDefault(id, 0));
+        var dto = MapToDto(product, sales.GetValueOrDefault(id, 0), includeInternal);
         await _deals.AttachAsync(new[] { dto });
         return dto;
     }
@@ -126,7 +127,7 @@ public class ProductService
 
         var ids = ranked.Select(p => p.Id).ToList();
         var sales = await GetMonthlySalesAsync(ids);
-        var dtos = ranked.Select(p => MapToDto(p, sales.GetValueOrDefault(p.Id, 0))).ToList();
+        var dtos = ranked.Select(p => MapToDto(p, sales.GetValueOrDefault(p.Id, 0), includeInternal: false)).ToList();
         await _deals.AttachAsync(dtos);
         return dtos;
     }
@@ -210,6 +211,7 @@ public class ProductService
 
     public async Task<ProductDto> CreateAsync(CreateProductDto dto)
     {
+        ValidateProduct(dto.Price, dto.CostPrice, dto.StockQuantityStore, dto.StockQuantityWarehouse);
         var product = new Product
         {
             NameHe = dto.NameHe,
@@ -234,13 +236,15 @@ public class ProductService
 
         await _db.Entry(product).Reference(p => p.Category).LoadAsync();
 
-        return MapToDto(product, 0);
+        return MapToDto(product, 0, includeInternal: true);
     }
 
     public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
     {
         var product = await _db.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
         if (product == null) return null;
+
+        ValidateProduct(dto.Price, dto.CostPrice, dto.StockQuantityStore, dto.StockQuantityWarehouse);
 
         product.NameHe = dto.NameHe;
         product.NameEn = dto.NameEn;
@@ -261,7 +265,7 @@ public class ProductService
         await _db.SaveChangesAsync();
 
         var sales = await GetMonthlySalesAsync(new List<int> { id });
-        return MapToDto(product, sales.GetValueOrDefault(id, 0));
+        return MapToDto(product, sales.GetValueOrDefault(id, 0), includeInternal: true);
     }
 
     public async Task<ProductDto?> UpdateInventoryAsync(int id, UpdateInventoryDto dto)
@@ -276,7 +280,7 @@ public class ProductService
 
         await _db.SaveChangesAsync();
         var sales = await GetMonthlySalesAsync(new List<int> { id });
-        return MapToDto(product, sales.GetValueOrDefault(id, 0));
+        return MapToDto(product, sales.GetValueOrDefault(id, 0), includeInternal: true);
     }
 
     private static List<string> NormalizeImages(List<string>? images)
@@ -294,12 +298,25 @@ public class ProductService
         var product = await _db.Products.FindAsync(id);
         if (product == null) return false;
 
+        var usedInOrders = await _db.OrderItems.AnyAsync(i => i.ProductId == id);
+        var usedInPackages = await _db.PackageItems.AnyAsync(i => i.ProductId == id);
+        if (usedInOrders || usedInPackages)
+            throw new InvalidOperationException("לא ניתן למחוק מוצר שמופיע בהזמנה או במארז. אפשר להשבית אותו.");
+
         _db.Products.Remove(product);
         await _db.SaveChangesAsync();
         return true;
     }
 
-    private static ProductDto MapToDto(Product p, int monthlySales)
+    private static void ValidateProduct(decimal price, decimal costPrice, int store, int warehouse)
+    {
+        if (price < 0 || costPrice < 0)
+            throw new ArgumentException("מחיר ומחיר עלות לא יכולים להיות שליליים.");
+        if (store < 0 || warehouse < 0)
+            throw new ArgumentException("מלאי לא יכול להיות שלילי.");
+    }
+
+    private static ProductDto MapToDto(Product p, int monthlySales, bool includeInternal)
     {
         var total = p.StockQuantityStore + p.StockQuantityWarehouse;
         var margin = p.Price > 0
@@ -313,19 +330,19 @@ public class ProductService
             DescriptionHe = p.DescriptionHe,
             DescriptionEn = p.DescriptionEn,
             Price = p.Price,
-            CostPrice = p.CostPrice,
+            CostPrice = includeInternal ? p.CostPrice : 0,
             Barcode = p.Barcode,
             ImageUrl = p.ImageUrl,
             Images = p.Images?.ToList() ?? new List<string>(),
             CategoryId = p.CategoryId,
             CategoryNameHe = p.Category.NameHe,
             CategoryNameEn = p.Category.NameEn,
-            StockQuantityStore = p.StockQuantityStore,
-            StockQuantityWarehouse = p.StockQuantityWarehouse,
-            LocationStore = p.LocationStore,
-            LocationWarehouse = p.LocationWarehouse,
+            StockQuantityStore = includeInternal ? p.StockQuantityStore : 0,
+            StockQuantityWarehouse = includeInternal ? p.StockQuantityWarehouse : 0,
+            LocationStore = includeInternal ? p.LocationStore : null,
+            LocationWarehouse = includeInternal ? p.LocationWarehouse : null,
             StockQuantity = total,
-            ProfitMargin = margin,
+            ProfitMargin = includeInternal ? margin : 0,
             MonthlySalesCount = monthlySales,
             IsHot = monthlySales > HotThreshold,
             IsActive = p.IsActive

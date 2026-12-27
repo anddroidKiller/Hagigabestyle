@@ -134,6 +134,7 @@ export interface PickListItemDto {
   locationStore?: string;
   locationWarehouse?: string;
   quantity: number;
+  pickedQuantity: number;
 }
 
 export interface CreateOrderDto {
@@ -145,6 +146,7 @@ export interface CreateOrderDto {
   shippingMethod: ShippingMethod;
   notes?: string;
   couponCode?: string;
+  acceptCancellationPolicy: boolean;
   items: { productId?: number; packageId?: number; quantity: number }[];
 }
 
@@ -158,6 +160,7 @@ export interface UpdateOrderDto {
 
 export interface CreateOrderResult {
   orderId: number;
+  publicToken: string;
   totalAmount: number;
   paymentUrl?: string;
 }
@@ -226,7 +229,8 @@ export const packagesApi = {
 
 export const ordersApi = {
   create: (dto: CreateOrderDto) => api.post<CreateOrderResult>('/orders', dto).then(r => r.data),
-  getById: (id: number) => api.get<OrderDto>(`/orders/${id}`).then(r => r.data),
+  getById: (id: number, token: string) =>
+    api.get<OrderDto>(`/orders/${id}`, { params: { token } }).then(r => r.data),
 };
 
 export const siteSettingsApi = {
@@ -387,6 +391,8 @@ export const adminApi = {
   updateOrderStatus: (id: number, status: string) => api.put(`/admin/orders/${id}/status`, { status }),
   getOrderPickList: (id: number) =>
     api.get<PickListItemDto[]>(`/admin/orders/${id}/pick-list`).then(r => r.data),
+  saveOrderPickProgress: (id: number, productId: number, pickedQuantity: number) =>
+    api.put(`/admin/orders/${id}/pick-progress`, { productId, pickedQuantity }),
   completeOrderPicking: (id: number) => api.post(`/admin/orders/${id}/complete-picking`),
   getOrderHistory: (id: number) =>
     api.get<OrderStatusHistoryDto[]>(`/admin/orders/${id}/history`).then(r => r.data),

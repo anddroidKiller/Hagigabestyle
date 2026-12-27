@@ -31,10 +31,12 @@ public class CategoryService
             .ToListAsync();
     }
 
-    public async Task<CategoryDto?> GetByIdAsync(int id)
+    public async Task<CategoryDto?> GetByIdAsync(int id, bool activeOnly = false)
     {
-        return await _db.Categories
-            .Where(c => c.Id == id)
+        var query = _db.Categories.Where(c => c.Id == id);
+        if (activeOnly) query = query.Where(c => c.IsActive);
+
+        return await query
             .Select(c => new CategoryDto
             {
                 Id = c.Id,
@@ -94,6 +96,9 @@ public class CategoryService
     {
         var category = await _db.Categories.FindAsync(id);
         if (category == null) return false;
+
+        if (await _db.Products.AnyAsync(p => p.CategoryId == id))
+            throw new InvalidOperationException("לא ניתן למחוק קטגוריה שיש בה מוצרים.");
 
         _db.Categories.Remove(category);
         await _db.SaveChangesAsync();

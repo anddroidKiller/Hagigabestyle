@@ -22,6 +22,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY --from=backend-build /publish ./
 COPY --from=frontend-build /app/frontend/dist ./wwwroot/
+RUN useradd --create-home --shell /usr/sbin/nologin appuser \
+    && mkdir -p /app/wwwroot/uploads /app/wwwroot/images/uploads \
+    && chown -R appuser:appuser /app
+USER appuser
 EXPOSE 8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENTRYPOINT ["dotnet", "Hagigabestyle.API.dll"]

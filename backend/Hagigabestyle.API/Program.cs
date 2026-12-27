@@ -1,6 +1,8 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
@@ -21,24 +23,6 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 builder.Host.UseSerilog();
-
-// Dump all Railway/DB env vars for diagnostics
-Log.Information("=== Railway / Database environment variable dump ===");
-var prefixesToLog = new[] { "DATABASE", "POSTGRES", "PG", "RAILWAY" };
-var envVars = System.Environment.GetEnvironmentVariables();
-var matchedAny = false;
-foreach (System.Collections.DictionaryEntry entry in envVars)
-{
-    var key = entry.Key?.ToString() ?? string.Empty;
-    if (Array.Exists(prefixesToLog, p => key.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
-    {
-        Log.Information("  {Key} = {Value}", key, entry.Value?.ToString() ?? "(null)");
-        matchedAny = true;
-    }
-}
-if (!matchedAny)
-    Log.Warning("  (no matching environment variables found)");
-Log.Information("=== End environment variable dump ===");
 
 // Database - prefer DATABASE_URL (public) over DATABASE_PRIVATE_URL (internal)
 var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL")
@@ -64,7 +48,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 
 // JWT Authentication
-var jwtKey = builder.Configuration["Jwt:Key"]!;
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+    throw new InvalidOperationException("Jwt:Key must be configured and at least 32 characters.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -104,9 +90,23 @@ builder.Services.AddScoped<SeoService>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy("public-write", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
 // Controllers + JSON
@@ -122,8 +122,15 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
-              .SetIsOriginAllowed(_ => true)
+        var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>()
+            ??
+            [
+                "http://localhost:5173",
+                "http://localhost:3000",
+                "https://www.hagigabestyle.co.il",
+                "https://hagigabestyle.co.il"
+            ];
+        policy.WithOrigins(origins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -162,6 +169,14 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 app.Use(async (context, next) =>
 {
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; img-src 'self' data: blob: https:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://pay.hyp.co.il https://direct.tranzila.com";
+    if (context.Request.IsHttps)
+        context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+
     var host = context.Request.Host.Host;
     if (string.Equals(host, "hagigabestyle.co.il", StringComparison.OrdinalIgnoreCase))
     {
@@ -174,6 +189,7 @@ app.Use(async (context, next) =>
 });
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("AllowFrontend");
+app.UseRateLimiter();
 app.UseSerilogRequestLogging(options =>
 {
     options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
@@ -212,6 +228,30 @@ if (!string.IsNullOrWhiteSpace(uploadsPath))
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? "";
+    var blocked = HttpMethods.IsPost(context.Request.Method) &&
+                  (path.Equals("/api/orders", StringComparison.OrdinalIgnoreCase)
+                   || path.Equals("/api/promotion-popup/subscribe", StringComparison.OrdinalIgnoreCase)
+                   || path.Equals("/api/coupons/validate", StringComparison.OrdinalIgnoreCase));
+    blocked = blocked || (HttpMethods.IsGet(context.Request.Method)
+                          && path.StartsWith("/api/payments/hyp-go/", StringComparison.OrdinalIgnoreCase));
+
+    if (blocked && context.User.IsInRole("Admin") == false)
+    {
+        var settings = context.RequestServices.GetRequiredService<SiteSettingsService>();
+        var row = await settings.GetAsync();
+        if (row.IsMaintenanceMode)
+        {
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await context.Response.WriteAsJsonAsync(new { message = "האתר במצב תחזוקה." });
+            return;
+        }
+    }
+
+    await next();
+});
 app.MapControllers();
 app.MapGet("/index.html", () => Results.Redirect("/", permanent: true));
 app.MapFallback(async (HttpContext context, SeoService seo) =>
@@ -241,6 +281,16 @@ static void EnsureAdminFromConfiguration(AppDbContext db, IConfiguration config)
     fullName = string.IsNullOrWhiteSpace(fullName) ? "מנהל המערכת" : fullName;
 
     var user = db.AdminUsers.FirstOrDefault(u => u.Username == username);
+    if (user != null)
+    {
+        if (user.FullName != fullName)
+        {
+            user.FullName = fullName;
+            db.SaveChanges();
+        }
+        return;
+    }
+
     if (user == null)
     {
         if (db.AdminUsers.Any())
@@ -259,32 +309,5 @@ static void EnsureAdminFromConfiguration(AppDbContext db, IConfiguration config)
         });
         db.SaveChanges();
         Log.Information("Created admin user {Username}.", username);
-        return;
     }
-
-    var changed = false;
-    try
-    {
-        if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
-        {
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
-            changed = true;
-            Log.Information("Updated password for admin user {Username} from configuration.", username);
-        }
-    }
-    catch (BCrypt.Net.SaltParseException)
-    {
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
-        changed = true;
-        Log.Information("Reset invalid password hash for admin user {Username}.", username);
-    }
-
-    if (user.FullName != fullName)
-    {
-        user.FullName = fullName;
-        changed = true;
-    }
-
-    if (changed)
-        db.SaveChanges();
 }

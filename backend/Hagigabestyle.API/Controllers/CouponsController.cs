@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Hagigabestyle.API.DTOs;
 using Hagigabestyle.API.Services;
 
@@ -12,6 +13,7 @@ public class CouponsController : ControllerBase
 
     public CouponsController(CouponService couponService) => _couponService = couponService;
 
+    [EnableRateLimiting("public-write")]
     [HttpPost("validate")]
     public async Task<ActionResult<ValidateCouponResultDto>> Validate([FromBody] ValidateCouponDto dto)
     {

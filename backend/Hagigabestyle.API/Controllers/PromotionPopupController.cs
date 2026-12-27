@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Hagigabestyle.API.DTOs;
 using Hagigabestyle.API.Services;
 
@@ -18,6 +19,7 @@ public class PromotionPopupController : ControllerBase
         return await _service.GetAsync();
     }
 
+    [EnableRateLimiting("public-write")]
     [HttpPost("subscribe")]
     public async Task<ActionResult<NewsletterSubscriberDto>> Subscribe([FromBody] NewsletterSubscribeDto dto)
     {

@@ -26,18 +26,22 @@ public class PackageService
             .ToListAsync();
     }
 
-    public async Task<PackageDto?> GetByIdAsync(int id)
+    public async Task<PackageDto?> GetByIdAsync(int id, bool activeOnly = false)
     {
-        return await _db.Packages
+        var query = _db.Packages
             .Include(p => p.PackageItems)
             .ThenInclude(pi => pi.Product)
-            .Where(p => p.Id == id)
+            .Where(p => p.Id == id);
+        if (activeOnly) query = query.Where(p => p.IsActive);
+
+        return await query
             .Select(p => MapToDto(p))
             .FirstOrDefaultAsync();
     }
 
     public async Task<PackageDto> CreateAsync(CreatePackageDto dto)
     {
+        await ValidatePackageAsync(dto.Price, dto.OriginalPrice, dto.Items);
         var package = new Package
         {
             NameHe = dto.NameHe,
@@ -69,6 +73,8 @@ public class PackageService
 
         if (package == null) return null;
 
+        await ValidatePackageAsync(dto.Price, dto.OriginalPrice, dto.Items);
+
         package.NameHe = dto.NameHe;
         package.NameEn = dto.NameEn;
         package.DescriptionHe = dto.DescriptionHe;
@@ -95,10 +101,28 @@ public class PackageService
         var package = await _db.Packages.Include(p => p.PackageItems).FirstOrDefaultAsync(p => p.Id == id);
         if (package == null) return false;
 
+        if (await _db.OrderItems.AnyAsync(i => i.PackageId == id))
+            throw new InvalidOperationException("לא ניתן למחוק מארז שמופיע בהזמנה. אפשר להשבית אותו.");
+
         _db.PackageItems.RemoveRange(package.PackageItems);
         _db.Packages.Remove(package);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    private async Task ValidatePackageAsync(decimal price, decimal originalPrice, List<CreatePackageItemDto> items)
+    {
+        if (price < 0 || originalPrice < 0)
+            throw new ArgumentException("מחיר המארז לא יכול להיות שלילי.");
+        if (items == null || items.Count == 0)
+            throw new ArgumentException("המארז חייב לכלול לפחות מוצר אחד.");
+        if (items.Any(i => i.Quantity <= 0))
+            throw new ArgumentException("כמות מוצר במארז חייבת להיות חיובית.");
+
+        var ids = items.Select(i => i.ProductId).Distinct().ToList();
+        var count = await _db.Products.CountAsync(p => ids.Contains(p.Id));
+        if (count != ids.Count)
+            throw new ArgumentException("אחד המוצרים במארז לא נמצא.");
     }
 
     private static PackageDto MapToDto(Package p) => new()

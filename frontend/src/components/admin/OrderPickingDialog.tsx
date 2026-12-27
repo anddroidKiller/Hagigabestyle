@@ -41,18 +41,8 @@ type Props = {
 type PickedCounts = Record<number, number>;
 type Feedback = { severity: AlertColor; message: string };
 
-const storageKey = (orderId: number) => `order-picking-${orderId}`;
-
 // UPC-A and EAN-13 encode the same product with a different number of leading zeros.
 const normalizeBarcode = (code: string) => code.replace(/\D/g, "").replace(/^0+/, "");
-
-function loadPicked(orderId: number): PickedCounts {
-  try {
-    return JSON.parse(localStorage.getItem(storageKey(orderId)) ?? "{}") as PickedCounts;
-  } catch {
-    return {};
-  }
-}
 
 function playTone(ok: boolean) {
   try {
@@ -85,14 +75,21 @@ export default function OrderPickingDialog({ open, orderId, onClose, onCompleted
   useEffect(() => {
     if (!open || orderId == null) return;
     setItems([]);
-    setPicked(loadPicked(orderId));
+    setPicked({});
     setFeedback(null);
     setCompleteError(null);
     setLoadError(false);
     setLoading(true);
     adminApi
       .getOrderPickList(orderId)
-      .then(setItems)
+      .then((list) => {
+        setItems(list);
+        const next: PickedCounts = {};
+        list.forEach((item) => {
+          next[item.productId] = item.pickedQuantity ?? 0;
+        });
+        setPicked(next);
+      })
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, [open, orderId]);
@@ -101,8 +98,9 @@ export default function OrderPickingDialog({ open, orderId, onClose, onCompleted
     (productId: number, delta: number) => {
       if (orderId == null) return;
       setPicked((prev) => {
-        const next = { ...prev, [productId]: Math.max(0, (prev[productId] ?? 0) + delta) };
-        localStorage.setItem(storageKey(orderId), JSON.stringify(next));
+        const nextCount = Math.max(0, (prev[productId] ?? 0) + delta);
+        const next = { ...prev, [productId]: nextCount };
+        void adminApi.saveOrderPickProgress(orderId, productId, nextCount);
         return next;
       });
     },
@@ -157,7 +155,6 @@ export default function OrderPickingDialog({ open, orderId, onClose, onCompleted
     setCompleteError(null);
     try {
       await adminApi.completeOrderPicking(orderId);
-      localStorage.removeItem(storageKey(orderId));
       onCompleted();
     } catch (e) {
       setCompleteError(

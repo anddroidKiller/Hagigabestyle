@@ -21,7 +21,7 @@ public class PackagesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<PackageDto>> GetById(int id)
     {
-        var package = await _service.GetByIdAsync(id);
+        var package = await _service.GetByIdAsync(id, activeOnly: true);
         return package == null ? NotFound() : Ok(package);
     }
 }

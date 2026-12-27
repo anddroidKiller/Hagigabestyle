@@ -145,6 +145,22 @@ public class PdfService
                         {
                             r.AutoItem().PaddingLeft(20).Column(totalCol =>
                             {
+                                if (order.PromotionDiscountAmount > 0)
+                                {
+                                    totalCol.Item().Row(tr =>
+                                    {
+                                        tr.AutoItem().Width(100).Text("הנחת מבצע:").FontSize(11);
+                                        tr.AutoItem().Text($"₪{order.PromotionDiscountAmount:F2}").FontSize(11);
+                                    });
+                                }
+                                if (order.DiscountAmount > 0)
+                                {
+                                    totalCol.Item().Row(tr =>
+                                    {
+                                        tr.AutoItem().Width(100).Text("הנחת קופון:").FontSize(11);
+                                        tr.AutoItem().Text($"₪{order.DiscountAmount:F2}").FontSize(11);
+                                    });
+                                }
                                 if (order.ShippingFee > 0)
                                 {
                                     totalCol.Item().Row(tr =>
@@ -156,12 +172,12 @@ public class PdfService
                                 totalCol.Item().Row(tr =>
                                 {
                                     tr.AutoItem().Width(100).Text("סה״כ לפני מע״מ:").FontSize(11);
-                                    tr.AutoItem().Text($"₪{(order.TotalAmount / 1.17m):F2}").FontSize(11);
+                                    tr.AutoItem().Text($"₪{(order.TotalAmount / 1.18m):F2}").FontSize(11);
                                 });
                                 totalCol.Item().Row(tr =>
                                 {
-                                    tr.AutoItem().Width(100).Text("מע״מ (17%):").FontSize(11);
-                                    tr.AutoItem().Text($"₪{(order.TotalAmount - order.TotalAmount / 1.17m):F2}").FontSize(11);
+                                    tr.AutoItem().Width(100).Text("מע״מ (18%):").FontSize(11);
+                                    tr.AutoItem().Text($"₪{(order.TotalAmount - order.TotalAmount / 1.18m):F2}").FontSize(11);
                                 });
                                 totalCol.Item().PaddingTop(5).Row(tr =>
                                 {

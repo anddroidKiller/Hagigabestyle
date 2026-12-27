@@ -37,7 +37,13 @@ public class PaymentsController : ControllerBase
         var form = await Request.ReadFormAsync();
         var callbackData = form.ToDictionary(x => x.Key, x => x.Value.ToString());
 
-        _logger.LogInformation("Tranzila callback received: {@Data}", callbackData);
+        _logger.LogInformation("Tranzila callback received for order {OrderId}", callbackData.GetValueOrDefault("orderId"));
+
+        if (!_tranzilaService.VerifyCallbackSecret(callbackData))
+        {
+            _logger.LogWarning("Tranzila callback rejected: invalid secret");
+            return Unauthorized();
+        }
 
         var isSuccess = _tranzilaService.VerifyCallback(callbackData);
 
@@ -46,17 +52,23 @@ public class PaymentsController : ControllerBase
             if (isSuccess)
             {
                 callbackData.TryGetValue("ConfirmationCode", out var confirmationCode);
+                decimal? paidAmount = null;
+                if (callbackData.TryGetValue("sum", out var sumStr) && decimal.TryParse(sumStr, out var sum))
+                    paidAmount = sum;
+
                 var newlyPaid = await _orderService.RecordSuccessfulPaymentAsync(
-                    orderId, confirmationCode, "system:tranzila", "Tranzila Callback");
+                    orderId, confirmationCode, "system:tranzila", "Tranzila Callback", paidAmount);
                 if (newlyPaid)
                 {
-                    _logger.LogInformation("Payment confirmed for order {OrderId}, confirmation: {Code}", orderId, confirmationCode);
+                    _logger.LogInformation("Payment confirmed for order {OrderId}", orderId);
                     _orderNotifications.SendOrderConfirmationInBackground(orderId);
                 }
             }
             else
             {
-                await _orderService.UpdateStatusAsync(orderId, OrderStatus.Cancelled, "system:tranzila", "Tranzila Callback");
+                var order = await _orderService.GetByIdAsync(orderId);
+                if (order?.Status == nameof(OrderStatus.Pending))
+                    await _orderService.UpdateStatusAsync(orderId, OrderStatus.Cancelled, "system:tranzila", "Tranzila Callback");
             }
         }
 
@@ -69,16 +81,20 @@ public class PaymentsController : ControllerBase
     /// page loads cleanly (some payment pages don't render properly after 302 or SPA redirects).
     /// </summary>
     [HttpGet("hyp-go/{orderId}")]
-    public async Task<IActionResult> HypGo(int orderId, CancellationToken cancellationToken)
+    public async Task<IActionResult> HypGo(int orderId, [FromQuery] string? token, CancellationToken cancellationToken)
     {
-        var order = await _orderService.GetByIdAsync(orderId);
+        var order = await _orderService.GetPublicByIdAsync(orderId, token);
         if (order == null)
             return NotFound();
 
         var frontendBase = (_configuration["HypPay:FrontendBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
+        var tokenQuery = Uri.EscapeDataString(token ?? "");
 
         if (order.Status == nameof(Models.OrderStatus.Paid))
-            return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=success");
+            return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=success&token={tokenQuery}");
+
+        if (order.Status != nameof(Models.OrderStatus.Pending))
+            return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=failed&token={tokenQuery}");
 
         string paymentUrl;
         try
@@ -96,7 +112,7 @@ public class PaymentsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create Hyp payment URL for order {OrderId}", orderId);
-            return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=failed");
+            return Redirect($"{frontendBase}/order-confirmation/{orderId}?payment=failed&token={tokenQuery}");
         }
 
         var escapedUrl = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(paymentUrl);
@@ -143,28 +159,39 @@ public class PaymentsController : ControllerBase
     public async Task<IActionResult> HypReturn(CancellationToken cancellationToken)
     {
         var query = Request.QueryString.Value?.TrimStart('?') ?? "";
-        _logger.LogInformation("Hyp payment return received: {Query}", query);
-
         var redirectParams = HypPayService.ParseQueryString(query);
         redirectParams.TryGetValue("Order", out var orderIdStr);
         int.TryParse(orderIdStr, out var orderId);
+        _logger.LogInformation(
+            "Hyp payment return received for order {OrderId}, CCode {CCode}",
+            orderId,
+            redirectParams.GetValueOrDefault("CCode"));
 
         var frontendBase = (_configuration["HypPay:FrontendBaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
+        var publicToken = orderId > 0 ? await _orderService.GetPublicTokenAsync(orderId) : null;
+        var tokenQuery = string.IsNullOrEmpty(publicToken) ? "" : $"&token={Uri.EscapeDataString(publicToken)}";
         var fallbackPath = orderId > 0 ? $"/order-confirmation/{orderId}" : "/";
 
         var paymentClaimedSuccess = redirectParams.GetValueOrDefault("CCode") == "0";
         var verified = paymentClaimedSuccess && await _hypPayService.VerifyPaymentRedirectAsync(query, cancellationToken);
 
+        decimal? paidAmount = null;
+        if (redirectParams.TryGetValue("Amount", out var amountStr) && decimal.TryParse(amountStr, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var amount))
+            paidAmount = amount;
+
+        var newlyPaid = false;
         if (orderId > 0 && verified)
         {
             redirectParams.TryGetValue("Id", out var hypTransactionId);
-            var newlyPaid = await _orderService.RecordSuccessfulPaymentAsync(
-                orderId, hypTransactionId, "system:hyp", "Hyp Pay");
+            newlyPaid = await _orderService.RecordSuccessfulPaymentAsync(
+                orderId, hypTransactionId, "system:hyp", "Hyp Pay", paidAmount);
             if (newlyPaid)
                 _orderNotifications.SendOrderConfirmationInBackground(orderId);
         }
 
-        var paymentQuery = verified ? "success" : "failed";
-        return Redirect($"{frontendBase}{fallbackPath}?payment={paymentQuery}");
+        var orderAfter = orderId > 0 ? await _orderService.GetByIdAsync(orderId) : null;
+        var paid = newlyPaid || orderAfter?.Status == nameof(Models.OrderStatus.Paid);
+        var paymentQuery = paid ? "success" : "failed";
+        return Redirect($"{frontendBase}{fallbackPath}?payment={paymentQuery}{tokenQuery}");
     }
 }

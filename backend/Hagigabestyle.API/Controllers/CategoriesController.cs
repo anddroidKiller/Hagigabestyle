@@ -21,7 +21,7 @@ public class CategoriesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<CategoryDto>> GetById(int id)
     {
-        var category = await _service.GetByIdAsync(id);
+        var category = await _service.GetByIdAsync(id, activeOnly: true);
         return category == null ? NotFound() : Ok(category);
     }
 }

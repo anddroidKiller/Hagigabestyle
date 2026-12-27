@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Hagigabestyle.API.DTOs;
 using Hagigabestyle.API.Services;
 
@@ -48,6 +49,7 @@ public class AdminController : ControllerBase
         _config = config;
     }
 
+    [EnableRateLimiting("login")]
     [HttpPost("login")]
     public async Task<ActionResult<LoginResultDto>> Login([FromBody] LoginDto dto)
     {
@@ -90,7 +92,14 @@ public class AdminController : ControllerBase
     [HttpDelete("categories/{id}")]
     public async Task<IActionResult> DeleteCategory(int id)
     {
-        return await _categoryService.DeleteAsync(id) ? NoContent() : NotFound();
+        try
+        {
+            return await _categoryService.DeleteAsync(id) ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]
@@ -101,14 +110,14 @@ public class AdminController : ControllerBase
         if (file == null || file.Length == 0)
             return BadRequest(new { message = "לא נבחר קובץ." });
 
-        var contentType = file.ContentType ?? "application/octet-stream";
-        if (!IsAllowedImageContentType(contentType))
-            return BadRequest(new { message = "סוג קובץ לא נתמך. העלה תמונת JPG, PNG, WEBP או GIF." });
+        var check = await ImageFileGuard.ValidateAsync(file);
+        if (!check.Ok)
+            return BadRequest(new { message = check.Error });
 
         var uploadsDir = UserUploadStorage.GetAdminImageUploadDirectory(_config, _env);
         Directory.CreateDirectory(uploadsDir);
 
-        var ext = NormalizeImageExtension(file.FileName, contentType);
+        var ext = check.Extension;
         var fileName = $"{Guid.NewGuid():N}{ext}";
         var fullPath = Path.Combine(uploadsDir, fileName);
 
@@ -118,57 +127,55 @@ public class AdminController : ControllerBase
         return Ok(new UploadImageResultDto { Url = $"{UserUploadStorage.AdminImageUrlPrefix}/{fileName}" });
     }
 
-    private static bool IsAllowedImageContentType(string contentType) =>
-        contentType.Equals("image/jpeg", StringComparison.OrdinalIgnoreCase)
-        || contentType.Equals("image/png", StringComparison.OrdinalIgnoreCase)
-        || contentType.Equals("image/webp", StringComparison.OrdinalIgnoreCase)
-        || contentType.Equals("image/gif", StringComparison.OrdinalIgnoreCase);
-
-    private static string NormalizeImageExtension(string? originalFileName, string contentType)
-    {
-        var ext = Path.GetExtension(originalFileName ?? string.Empty);
-        if (string.IsNullOrWhiteSpace(ext) || ext.Length > 8)
-        {
-            ext = contentType switch
-            {
-                "image/png" => ".png",
-                "image/webp" => ".webp",
-                "image/gif" => ".gif",
-                _ => ".jpg"
-            };
-        }
-
-        return ext.ToLowerInvariant();
-    }
-
     // Products CRUD
     [Authorize(Roles = "Admin")]
     [HttpGet("products")]
     public async Task<ActionResult<List<ProductDto>>> GetProducts([FromQuery] int? categoryId)
     {
-        return await _productService.GetAllAsync(categoryId, activeOnly: false);
+        return await _productService.GetAllAsync(categoryId, activeOnly: false, includeInternal: true);
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPost("products")]
     public async Task<ActionResult<ProductDto>> CreateProduct([FromBody] CreateProductDto dto)
     {
-        return await _productService.CreateAsync(dto);
+        try
+        {
+            return await _productService.CreateAsync(dto);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPut("products/{id}")]
     public async Task<ActionResult<ProductDto>> UpdateProduct(int id, [FromBody] UpdateProductDto dto)
     {
-        var result = await _productService.UpdateAsync(id, dto);
-        return result == null ? NotFound() : Ok(result);
+        try
+        {
+            var result = await _productService.UpdateAsync(id, dto);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]
     [HttpDelete("products/{id}")]
     public async Task<IActionResult> DeleteProduct(int id)
     {
-        return await _productService.DeleteAsync(id) ? NoContent() : NotFound();
+        try
+        {
+            return await _productService.DeleteAsync(id) ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]
@@ -191,22 +198,43 @@ public class AdminController : ControllerBase
     [HttpPost("packages")]
     public async Task<ActionResult<PackageDto>> CreatePackage([FromBody] CreatePackageDto dto)
     {
-        return await _packageService.CreateAsync(dto);
+        try
+        {
+            return await _packageService.CreateAsync(dto);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]
     [HttpPut("packages/{id}")]
     public async Task<ActionResult<PackageDto>> UpdatePackage(int id, [FromBody] UpdatePackageDto dto)
     {
-        var result = await _packageService.UpdateAsync(id, dto);
-        return result == null ? NotFound() : Ok(result);
+        try
+        {
+            var result = await _packageService.UpdateAsync(id, dto);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]
     [HttpDelete("packages/{id}")]
     public async Task<IActionResult> DeletePackage(int id)
     {
-        return await _packageService.DeleteAsync(id) ? NoContent() : NotFound();
+        try
+        {
+            return await _packageService.DeleteAsync(id) ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     // Orders
@@ -248,6 +276,25 @@ public class AdminController : ControllerBase
     {
         var items = await _orderService.GetPickListAsync(id);
         return items == null ? NotFound() : Ok(items);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPut("orders/{id}/pick-progress")]
+    public async Task<IActionResult> SaveOrderPickProgress(int id, [FromBody] SavePickProgressDto dto)
+    {
+        try
+        {
+            var ok = await _orderService.SavePickProgressAsync(id, dto.ProductId, dto.PickedQuantity);
+            return ok ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]

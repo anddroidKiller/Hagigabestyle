@@ -43,9 +43,10 @@ public class UploadsController : ControllerBase
         if (file.Length > MaxFileSize)
             return BadRequest(new { error = $"File too large (max {MaxFileSize / 1024 / 1024}MB)" });
 
-        var ext = Path.GetExtension(file.FileName);
-        if (string.IsNullOrEmpty(ext) || !_allowedExtensions.Contains(ext))
-            return BadRequest(new { error = "Unsupported file type. Allowed: jpg, jpeg, png, webp, gif" });
+        var check = await ImageFileGuard.ValidateAsync(file);
+        if (!check.Ok)
+            return BadRequest(new { error = check.Error });
+        var ext = check.Extension;
 
         var baseDir = UserUploadStorage.GetProductUploadDirectory(_config, _env);
         Directory.CreateDirectory(baseDir);

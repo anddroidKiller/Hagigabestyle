@@ -33,25 +33,13 @@ public class CouponService
         }
 
         var coupon = await _db.PromotionCoupons.AsNoTracking().FirstOrDefaultAsync(c => c.Code == code);
-        if (coupon == null)
-        {
-            return Invalid("קוד הקופון לא נמצא.");
-        }
-
-        if (coupon.UsedAt != null)
-        {
-            return Invalid("הקופון כבר נוצל.");
-        }
-
         var customerEmail = dto.CustomerEmail?.Trim().ToLowerInvariant();
-        if (string.IsNullOrEmpty(customerEmail))
+        if (coupon == null
+            || coupon.UsedAt != null
+            || string.IsNullOrEmpty(customerEmail)
+            || !string.Equals(coupon.Email, customerEmail, StringComparison.OrdinalIgnoreCase))
         {
-            return Invalid("נא להזין אימייל בטופס ההזמנה לפני בדיקת קופון.");
-        }
-
-        if (!string.Equals(coupon.Email, customerEmail, StringComparison.OrdinalIgnoreCase))
-        {
-            return Invalid("הקופון תקף רק לאימייל שאליו נשלח.");
+            return Invalid("קוד הקופון אינו תקף.");
         }
 
         var discount = CalcDiscount(dto.Subtotal, coupon.DiscountPercent);
@@ -82,15 +70,20 @@ public class CouponService
         var code = couponCode.Trim().ToUpperInvariant();
         var coupon = await _db.PromotionCoupons.FirstOrDefaultAsync(c => c.Code == code);
         if (coupon == null || coupon.UsedAt != null)
-            throw new ArgumentException("הקופון כבר נוצל או לא קיים.");
+            throw new ArgumentException("קוד הקופון אינו תקף.");
 
         return (coupon, validation.DiscountAmount, code);
     }
 
-    public void MarkUsed(PromotionCoupon coupon, int orderId)
+    public async Task<bool> TryMarkUsedAsync(string couponCode, int orderId)
     {
-        coupon.UsedAt = DateTime.UtcNow;
-        coupon.OrderId = orderId;
+        var code = couponCode.Trim().ToUpperInvariant();
+        var updated = await _db.PromotionCoupons
+            .Where(c => c.Code == code && c.UsedAt == null)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(c => c.UsedAt, DateTime.UtcNow)
+                .SetProperty(c => c.OrderId, orderId));
+        return updated == 1;
     }
 
     public async Task<PromotionCoupon?> IssueNewsletterCouponAsync(

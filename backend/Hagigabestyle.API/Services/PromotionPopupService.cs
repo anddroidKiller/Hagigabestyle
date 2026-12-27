@@ -59,10 +59,9 @@ public class PromotionPopupService
         NewsletterSubscriber subscriber;
 
         var existing = await _db.NewsletterSubscribers.FirstOrDefaultAsync(s => s.Email == email);
+        var isNew = existing == null;
         if (existing != null)
         {
-            existing.Name = name;
-            existing.Phone = phone;
             subscriber = existing;
         }
         else
@@ -79,17 +78,24 @@ public class PromotionPopupService
 
         await _db.SaveChangesAsync();
 
-        var coupon = await _couponService.IssueNewsletterCouponAsync(subscriber, settings.CouponDiscountPercent);
-        if (coupon != null)
+        if (isNew)
         {
-            var mailName = subscriber.Name ?? name;
-            var mailEmail = subscriber.Email;
-            var mailCode = coupon.Code;
-            var mailPercent = coupon.DiscountPercent;
-            _ = Task.Run(() => _emailService.SendPromotionCouponAsync(mailName, mailEmail, mailCode, mailPercent));
+            var coupon = await _couponService.IssueNewsletterCouponAsync(subscriber, settings.CouponDiscountPercent);
+            if (coupon != null)
+            {
+                var mailName = subscriber.Name ?? name;
+                var mailEmail = subscriber.Email;
+                var mailCode = coupon.Code;
+                var mailPercent = coupon.DiscountPercent;
+                _ = Task.Run(() => _emailService.SendPromotionCouponAsync(mailName, mailEmail, mailCode, mailPercent));
+            }
         }
 
-        return MapSubscriber(subscriber);
+        return new NewsletterSubscriberDto
+        {
+            Email = subscriber.Email,
+            CreatedAt = subscriber.CreatedAt,
+        };
     }
 
     public async Task<List<NewsletterSubscriberDto>> ListSubscribersAsync()

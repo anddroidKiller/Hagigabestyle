@@ -404,7 +404,11 @@ export default function AdminOrdersPage() {
                 onChange={e => setNewStatus(e.target.value)}
               >
                 {STATUSES.map(s => (
-                  <MenuItem key={s} value={s} disabled={s === 'Ready' && selectedOrder.status !== 'Ready'}>
+                  <MenuItem
+                    key={s}
+                    value={s}
+                    disabled={(s === 'Ready' && selectedOrder.status !== 'Ready') || (s === 'Paid' && selectedOrder.status !== 'Paid')}
+                  >
                     {t(`admin.status.${s}`)}
                     {s === 'Ready' && selectedOrder.status !== 'Ready' && (
                       <Typography component="span" variant="caption" color="text.secondary" sx={{ marginInlineStart: 1 }}>

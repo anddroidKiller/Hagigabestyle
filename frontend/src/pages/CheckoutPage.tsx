@@ -32,7 +32,7 @@ interface FormData {
 export default function CheckoutPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { items, clearCart } = useCartStore();
+  const { items } = useCartStore();
   const { promotionDiscount, payableTotal } = useCartPricing();
   const [submitting, setSubmitting] = useState(false);
   const leavingPage = useRef(false);
@@ -130,6 +130,7 @@ export default function CheckoutPage() {
         shippingMethod,
         notes: data.notes || undefined,
         couponCode: couponResult?.valid ? couponInput.trim() : undefined,
+        acceptCancellationPolicy: data.acceptCancellationPolicy,
         items: items.map((item) => ({
           productId: item.productId,
           packageId: item.packageId,
@@ -138,6 +139,7 @@ export default function CheckoutPage() {
       };
 
       const result = await ordersApi.create(orderDto);
+      sessionStorage.setItem(`order-token-${result.orderId}`, result.publicToken);
 
       if (result.paymentUrl) {
         leavingPage.current = true;
@@ -145,8 +147,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      clearCart();
-      navigate(`/order-confirmation/${result.orderId}`);
+      navigate(`/order-confirmation/${result.orderId}?token=${encodeURIComponent(result.publicToken)}`);
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? t('common.error'));

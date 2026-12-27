@@ -25,16 +25,22 @@ export default function OrderConfirmationPage() {
 
   const state = location.state as { paymentUrl?: string; totalAmount?: number } | null;
   const paymentResult = searchParams.get('payment');
+  const token = searchParams.get('token') || (id ? sessionStorage.getItem(`order-token-${id}`) : null);
   const showPaymentRedirect = state?.paymentUrl && paymentResult !== 'success' && paymentResult !== 'failed';
 
   const clearCart = useCartStore((s) => s.clearCart);
 
   useEffect(() => {
-    if (!id) return;
-    ordersApi.getById(parseInt(id))
+    if (!id || !token) {
+      setLoading(false);
+      return;
+    }
+    sessionStorage.setItem(`order-token-${id}`, token);
+    ordersApi.getById(parseInt(id), token)
       .then(setOrder)
+      .catch(() => setOrder(null))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, token]);
 
   useEffect(() => {
     if (paymentResult === 'success' || paymentResult === 'failed') {
@@ -232,7 +238,7 @@ export default function OrderConfirmationPage() {
 
           <Button
             component="a"
-            href={`/api/orders/${orderId}/receipt`}
+            href={`/api/orders/${orderId}/receipt?token=${encodeURIComponent(token ?? '')}`}
             download
             variant="outlined"
             startIcon={<DownloadIcon />}

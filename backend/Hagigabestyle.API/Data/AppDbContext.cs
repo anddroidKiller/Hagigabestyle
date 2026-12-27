@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<PromotionCoupon> PromotionCoupons => Set<PromotionCoupon>();
     public DbSet<PromotionDeal> PromotionDeals => Set<PromotionDeal>();
     public DbSet<PromotionDealProduct> PromotionDealProducts => Set<PromotionDealProduct>();
+    public DbSet<OrderPickProgress> OrderPickProgress => Set<OrderPickProgress>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -75,8 +76,23 @@ public class AppDbContext : DbContext
             entity.Property(e => e.DiscountAmount).HasPrecision(10, 2);
             entity.Property(e => e.TotalAmount).HasPrecision(10, 2);
             entity.Property(e => e.CouponCode).HasMaxLength(32);
+            entity.Property(e => e.PublicToken).IsRequired().HasMaxLength(64);
+            entity.HasIndex(e => e.PublicToken).IsUnique();
             entity.Property(e => e.Status).HasConversion<string>().HasMaxLength(20);
             entity.Property(e => e.ShippingMethod).HasConversion<string>().HasMaxLength(20);
+        });
+
+        modelBuilder.Entity<OrderPickProgress>(entity =>
+        {
+            entity.HasKey(e => new { e.OrderId, e.ProductId });
+            entity.HasOne(e => e.Order)
+                  .WithMany()
+                  .HasForeignKey(e => e.OrderId)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.Product)
+                  .WithMany()
+                  .HasForeignKey(e => e.ProductId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<OrderItem>(entity =>

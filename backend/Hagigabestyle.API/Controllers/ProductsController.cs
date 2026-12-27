@@ -33,7 +33,7 @@ public class ProductsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<ProductDto>> GetById(int id)
     {
-        var product = await _service.GetByIdAsync(id);
+        var product = await _service.GetByIdAsync(id, activeOnly: true, includeInternal: false);
         return product == null ? NotFound() : Ok(product);
     }
 }
