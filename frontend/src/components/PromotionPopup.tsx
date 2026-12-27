@@ -99,8 +99,22 @@ export default function PromotionPopup() {
   const whatsAppUrl = popup.whatsAppGroupUrl?.trim();
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth scroll="paper">
-      <DialogTitle sx={{ pr: 6, fontWeight: 700 }}>
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="md"
+      fullWidth
+      scroll="paper"
+      slotProps={{
+        paper: {
+          sx: {
+            maxWidth: { xs: 'calc(100% - 20px)', sm: 700 },
+            width: '100%',
+          },
+        },
+      }}
+    >
+      <DialogTitle sx={{ pr: 6, fontWeight: 700, fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
         {title}
         <IconButton
           onClick={handleClose}
@@ -118,7 +132,7 @@ export default function PromotionPopup() {
             alt=""
             sx={{
               width: '100%',
-              maxHeight: 280,
+              maxHeight: 340,
               objectFit: 'cover',
               borderRadius: 2,
               mb: 2,
@@ -127,7 +141,7 @@ export default function PromotionPopup() {
           />
         )}
         {body && (
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 2, whiteSpace: 'pre-wrap' }}>
+          <Typography variant="body1" color="text.secondary" sx={{ mb: 2, whiteSpace: 'pre-wrap', fontSize: '1.08rem' }}>
             {body}
           </Typography>
         )}

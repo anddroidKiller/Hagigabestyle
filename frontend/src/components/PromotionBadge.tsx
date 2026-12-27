@@ -18,18 +18,20 @@ export default function PromotionBadge({ promotion, overlay = false }: Props) {
     <Chip
       icon={<LocalOfferIcon sx={{ color: '#fff !important' }} />}
       label={label}
-      size="small"
       sx={{
         ...(overlay && {
           position: 'absolute',
           top: 10,
           insetInlineEnd: 10,
         }),
+        height: 48,
+        fontSize: '1.625rem',
         background: 'linear-gradient(135deg, #c9a54e 0%, #a67c2d 100%)',
         color: '#fff',
         fontWeight: 800,
         boxShadow: '0 2px 8px rgba(166,124,45,0.4)',
-        '& .MuiChip-icon': { ml: 0.5, mr: -0.25 },
+        '& .MuiChip-label': { px: 1.5 },
+        '& .MuiChip-icon': { fontSize: 32, ml: 1, mr: -0.25 },
       }}
     />
   );
