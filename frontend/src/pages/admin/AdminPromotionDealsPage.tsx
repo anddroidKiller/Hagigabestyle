@@ -375,7 +375,7 @@ export default function AdminPromotionDealsPage() {
                         indeterminate={someVisibleSelected}
                         disabled={productsLoading || listProducts.length === 0}
                         onChange={() => (allVisibleSelected ? clearVisibleSelection() : selectAllVisible())}
-                        inputProps={{ 'aria-label': t('admin.deals.selectAll') }}
+                        slotProps={{ input: { 'aria-label': t('admin.deals.selectAll') } }}
                       />
                     </TableCell>
                     <TableCell>{t('admin.nameHe')}</TableCell>
@@ -399,7 +399,7 @@ export default function AdminPromotionDealsPage() {
                           size="small"
                           checked={selectedIds.has(p.id)}
                           onChange={() => toggleSelected(p.id)}
-                          inputProps={{ 'aria-label': p.nameHe }}
+                          slotProps={{ input: { 'aria-label': p.nameHe } }}
                         />
                       </TableCell>
                       <TableCell>{p.nameHe}</TableCell>
