@@ -12,7 +12,7 @@ import { ProductDto } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import { useCartStore } from '../store/cartStore';
 import PromotionBadge from './PromotionBadge';
-import { promotionLabel } from '../utils/promotionLabel';
+import { promotionDetailLabel } from '../utils/promotionLabel';
 
 interface Props {
   product: ProductDto;
@@ -26,7 +26,7 @@ const hotPulse = keyframes`
 
 export default function ProductCard({ product }: Props) {
   const { t, i18n } = useTranslation();
-  const dealLabel = promotionLabel(product.promotion, i18n.language);
+  const dealLabel = promotionDetailLabel(product.promotion, i18n.language);
   const { getName, getDescription } = useLocalized();
   const description = getDescription(product);
   const addItem = useCartStore((s) => s.addItem);
