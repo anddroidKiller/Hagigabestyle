@@ -190,6 +190,8 @@ public class PaymentsController : ControllerBase
         }
 
         var orderAfter = orderId > 0 ? await _orderService.GetByIdAsync(orderId) : null;
+        if (verified && orderAfter == null)
+            _logger.LogError("Verified Hyp payment for missing order {OrderId}", orderId);
         var paid = newlyPaid || orderAfter?.Status == nameof(Models.OrderStatus.Paid);
         var paymentQuery = paid ? "success" : "failed";
         return Redirect($"{frontendBase}{fallbackPath}?payment={paymentQuery}{tokenQuery}");

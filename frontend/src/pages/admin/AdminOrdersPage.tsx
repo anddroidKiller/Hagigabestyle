@@ -35,7 +35,7 @@ interface EditItem {
   unitPrice: number;
 }
 
-const STATUSES = ['Pending', 'Paid', 'Processing', 'Ready', 'Shipped', 'Delivered', 'Cancelled'];
+const STATUSES = ['Paid', 'Processing', 'Ready', 'Shipped', 'Delivered', 'Cancelled'];
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -76,7 +76,7 @@ export default function AdminOrdersPage() {
 
   const printRef = useRef<HTMLDivElement>(null);
 
-  const load = () => { adminApi.getOrders().then(setOrders); };
+  const load = () => { adminApi.getOrders().then((list) => setOrders(list.filter((o) => o.status !== 'Pending'))); };
   useEffect(() => { load(); }, []);
 
   const openStatusDialog = (order: OrderDto) => {

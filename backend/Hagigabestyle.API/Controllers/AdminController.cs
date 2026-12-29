@@ -249,7 +249,7 @@ public class AdminController : ControllerBase
     [HttpGet("orders/{id}")]
     public async Task<ActionResult<OrderDto>> GetOrder(int id)
     {
-        var order = await _orderService.GetByIdAsync(id);
+        var order = await _orderService.GetAdminByIdAsync(id);
         return order == null ? NotFound() : Ok(order);
     }
 
@@ -257,6 +257,9 @@ public class AdminController : ControllerBase
     [HttpPut("orders/{id}/status")]
     public async Task<IActionResult> UpdateOrderStatus(int id, [FromBody] UpdateOrderStatusDto dto)
     {
+        if (!await _orderService.IsAdminVisibleAsync(id))
+            return NotFound();
+
         var username = User.Identity?.Name ?? "unknown";
         var fullName = User.FindFirstValue(ClaimTypes.GivenName) ?? username;
         try
@@ -274,6 +277,9 @@ public class AdminController : ControllerBase
     [HttpGet("orders/{id}/pick-list")]
     public async Task<ActionResult<List<PickListItemDto>>> GetOrderPickList(int id)
     {
+        if (!await _orderService.IsAdminVisibleAsync(id))
+            return NotFound();
+
         var items = await _orderService.GetPickListAsync(id);
         return items == null ? NotFound() : Ok(items);
     }
@@ -282,6 +288,9 @@ public class AdminController : ControllerBase
     [HttpPut("orders/{id}/pick-progress")]
     public async Task<IActionResult> SaveOrderPickProgress(int id, [FromBody] SavePickProgressDto dto)
     {
+        if (!await _orderService.IsAdminVisibleAsync(id))
+            return NotFound();
+
         try
         {
             var ok = await _orderService.SavePickProgressAsync(id, dto.ProductId, dto.PickedQuantity);
@@ -301,6 +310,9 @@ public class AdminController : ControllerBase
     [HttpPost("orders/{id}/complete-picking")]
     public async Task<IActionResult> CompleteOrderPicking(int id)
     {
+        if (!await _orderService.IsAdminVisibleAsync(id))
+            return NotFound();
+
         var username = User.Identity?.Name ?? "unknown";
         var fullName = User.FindFirstValue(ClaimTypes.GivenName) ?? username;
         try
@@ -318,6 +330,9 @@ public class AdminController : ControllerBase
     [HttpGet("orders/{id}/history")]
     public async Task<ActionResult<List<OrderStatusHistoryDto>>> GetOrderHistory(int id)
     {
+        if (!await _orderService.IsAdminVisibleAsync(id))
+            return NotFound();
+
         return await _orderService.GetStatusHistoryAsync(id);
     }
 
@@ -327,6 +342,9 @@ public class AdminController : ControllerBase
     {
         try
         {
+            if (!await _orderService.IsAdminVisibleAsync(id))
+                return NotFound();
+
             var updated = await _orderService.UpdateAsync(id, dto);
             if (updated == null) return NotFound();
             return updated;
@@ -341,7 +359,7 @@ public class AdminController : ControllerBase
     [HttpGet("orders/{id}/receipt")]
     public async Task<IActionResult> GetOrderReceipt(int id)
     {
-        var order = await _orderService.GetByIdAsync(id);
+        var order = await _orderService.GetAdminByIdAsync(id);
         if (order == null) return NotFound();
         var pdf = _pdfService.GenerateReceiptPdf(order);
         return File(pdf, "application/pdf", $"receipt-{id}.pdf");
@@ -351,7 +369,7 @@ public class AdminController : ControllerBase
     [HttpGet("orders/{id}/invoice")]
     public async Task<IActionResult> GetOrderInvoice(int id)
     {
-        var order = await _orderService.GetByIdAsync(id);
+        var order = await _orderService.GetAdminByIdAsync(id);
         if (order == null) return NotFound();
         var pdf = _pdfService.GenerateInvoicePdf(order);
         return File(pdf, "application/pdf", $"invoice-{id}.pdf");

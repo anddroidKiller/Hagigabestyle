@@ -160,13 +160,26 @@ public class OrderService
 
     public async Task<List<OrderDto>> GetAllAsync()
     {
-        return await _db.Orders
+        return await AdminVisibleOrders()
             .Include(o => o.OrderItems).ThenInclude(oi => oi.Product)
             .Include(o => o.OrderItems).ThenInclude(oi => oi.Package)
             .OrderByDescending(o => o.CreatedAt)
             .Select(o => MapToDto(o))
             .ToListAsync();
     }
+
+    public async Task<OrderDto?> GetAdminByIdAsync(int id)
+    {
+        return await AdminVisibleOrders()
+            .Include(o => o.OrderItems).ThenInclude(oi => oi.Product)
+            .Include(o => o.OrderItems).ThenInclude(oi => oi.Package)
+            .Where(o => o.Id == id)
+            .Select(o => MapToDto(o))
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> IsAdminVisibleAsync(int id) =>
+        await AdminVisibleOrders().AnyAsync(o => o.Id == id);
 
     public async Task<OrderDto?> GetByIdAsync(int id)
     {
@@ -526,14 +539,16 @@ public class OrderService
             OrderStatus.Delivered,
         };
 
+        var visibleOrders = AdminVisibleOrders();
+
         return new DashboardDto
         {
-            TotalOrders = await orders.CountAsync(),
-            PendingOrders = await orders.CountAsync(o => o.Status == OrderStatus.Pending),
+            TotalOrders = await visibleOrders.CountAsync(),
+            PendingOrders = 0,
             TotalRevenue = await orders.Where(o => paidStatuses.Contains(o.Status)).SumAsync(o => o.TotalAmount),
             TotalProducts = await _db.Products.CountAsync(p => p.IsActive),
             TotalPackages = await _db.Packages.CountAsync(p => p.IsActive),
-            RecentOrders = await orders
+            RecentOrders = await visibleOrders
                 .OrderByDescending(o => o.CreatedAt)
                 .Take(10)
                 .Select(o => new RecentOrderDto
@@ -547,6 +562,55 @@ public class OrderService
                 .ToListAsync()
         };
     }
+
+    public async Task<int> DeleteExpiredPendingOrdersAsync(TimeSpan maxAge, CancellationToken cancellationToken = default)
+    {
+        var cutoff = DateTime.UtcNow - maxAge;
+        var expiredIds = await _db.Orders
+            .Where(o => o.Status == OrderStatus.Pending && o.CreatedAt <= cutoff)
+            .Select(o => o.Id)
+            .ToListAsync(cancellationToken);
+
+        var deleted = 0;
+        foreach (var id in expiredIds)
+        {
+            await using var tx = await _db.Database.BeginTransactionAsync(cancellationToken);
+            await _db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM \"Orders\" WHERE \"Id\" = {id} FOR UPDATE",
+                cancellationToken);
+
+            var order = await _db.Orders
+                .Include(o => o.OrderItems)
+                .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+
+            if (order == null || order.Status != OrderStatus.Pending || order.CreatedAt > cutoff)
+            {
+                await tx.RollbackAsync(cancellationToken);
+                continue;
+            }
+
+            if (order.StockReserved)
+            {
+                await RestoreStockAsync(order);
+                order.StockReserved = false;
+            }
+
+            _db.Orders.Remove(order);
+            await _db.SaveChangesAsync(cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+            deleted++;
+            _logger.LogInformation("Deleted unpaid pending order {OrderId} after {Minutes} minute(s)", id, maxAge.TotalMinutes);
+        }
+
+        return deleted;
+    }
+
+    private IQueryable<Order> AdminVisibleOrders() =>
+        _db.Orders.Where(o =>
+            o.Status != OrderStatus.Pending &&
+            (o.Status != OrderStatus.Cancelled
+             || o.TranzilaTransactionId != null
+             || _db.OrderStatusHistories.Any(h => h.OrderId == o.Id && h.NewStatus == OrderStatus.Paid)));
 
     private static void ValidateCustomer(CreateOrderDto dto)
     {

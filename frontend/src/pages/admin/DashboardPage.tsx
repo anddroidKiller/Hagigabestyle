@@ -27,7 +27,6 @@ export default function DashboardPage() {
 
   const stats = [
     { label: t('admin.totalOrders'), value: data.totalOrders, color: '#1976d2' },
-    { label: t('admin.pendingOrders'), value: data.pendingOrders, color: '#ed6c02' },
     { label: t('admin.totalRevenue'), value: `₪${data.totalRevenue.toFixed(0)}`, color: '#2e7d32' },
     { label: t('admin.totalProducts'), value: data.totalProducts, color: '#9c27b0' },
     { label: t('admin.totalPackages'), value: data.totalPackages, color: '#c59c5c' },
@@ -51,7 +50,7 @@ export default function DashboardPage() {
 
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {stats.map((stat) => (
-          <Grid size={{ xs: 6, sm: 4, md: 2.4 }} key={stat.label}>
+          <Grid size={{ xs: 6, sm: 6, md: 3 }} key={stat.label}>
             <Paper
               sx={{
                 p: 3,
