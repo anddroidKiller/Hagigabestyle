@@ -139,8 +139,11 @@ public class SeoService
         }
 
         var html = await File.ReadAllTextAsync(indexPath);
+        var nonce = context.Items["CspNonce"] as string;
+        if (!string.IsNullOrWhiteSpace(nonce))
+            html = html.Replace("GTM_NONCE", nonce, StringComparison.Ordinal);
         var page = await ResolvePageAsync(context.Request.Path.Value ?? "/");
-        html = InjectSeo(html, page);
+        html = InjectSeo(html, page, nonce);
 
         context.Response.StatusCode = page.StatusCode;
         context.Response.ContentType = "text/html; charset=utf-8";
@@ -401,7 +404,7 @@ public class SeoService
         };
     }
 
-    private string InjectSeo(string html, SeoPage page)
+    private string InjectSeo(string html, SeoPage page, string? nonce)
     {
         var baseUrl = GetBaseUrl();
         var canonical = page.CanonicalPath == "/" ? $"{baseUrl}/" : $"{baseUrl}{page.CanonicalPath}";
@@ -429,7 +432,10 @@ public class SeoService
         seoHead.AppendLine($"    <meta name=\"twitter:description\" content=\"{description}\" />");
         seoHead.AppendLine($"    <meta name=\"twitter:image\" content=\"{WebUtility.HtmlEncode(image)}\" />");
         if (!string.IsNullOrWhiteSpace(page.JsonLd))
-            seoHead.AppendLine($"    <script type=\"application/ld+json\">{page.JsonLd}</script>");
+        {
+            var nonceAttr = string.IsNullOrWhiteSpace(nonce) ? "" : $" nonce=\"{WebUtility.HtmlEncode(nonce)}\"";
+            seoHead.AppendLine($"    <script type=\"application/ld+json\"{nonceAttr}>{page.JsonLd}</script>");
+        }
 
         if (html.Contains("<!--seo-head-->", StringComparison.Ordinal))
             html = html.Replace("<!--seo-head-->", seoHead.ToString().TrimEnd());
