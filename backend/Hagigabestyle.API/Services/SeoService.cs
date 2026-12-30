@@ -32,12 +32,26 @@ public class SeoService
     private readonly AppDbContext _db;
     private readonly IWebHostEnvironment _env;
     private readonly IConfiguration _config;
+    private readonly SiteSettingsService _siteSettings;
 
-    public SeoService(AppDbContext db, IWebHostEnvironment env, IConfiguration config)
+    public SeoService(AppDbContext db, IWebHostEnvironment env, IConfiguration config, SiteSettingsService siteSettings)
     {
         _db = db;
         _env = env;
         _config = config;
+        _siteSettings = siteSettings;
+    }
+
+    public static bool IsPreviewHtmlPath(string? rawPath)
+    {
+        var path = (rawPath ?? string.Empty).Trim();
+        return path.Equals("/category-options.html", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/category-options-missing.html", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/category-options-plates-cups.html", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/category-options-cleaning.html", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/badge-options.html", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/frame-examples.html", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/north-cars.html", StringComparison.OrdinalIgnoreCase);
     }
 
     public string GetBaseUrl()
@@ -69,6 +83,8 @@ public class SeoService
             Disallow: /category-options.html
             Disallow: /category-options-missing.html
             Disallow: /category-options-plates-cups.html
+            Disallow: /category-options-cleaning.html
+            Disallow: /badge-options.html
             Disallow: /frame-examples.html
             Disallow: /north-cars.html
 
@@ -143,6 +159,9 @@ public class SeoService
         if (!string.IsNullOrWhiteSpace(nonce))
             html = html.Replace("GTM_NONCE", nonce, StringComparison.Ordinal);
         var page = await ResolvePageAsync(context.Request.Path.Value ?? "/");
+        var settings = await _siteSettings.GetAsync();
+        if (settings.IsMaintenanceMode)
+            page.NoIndex = true;
         html = InjectSeo(html, page, nonce);
 
         context.Response.StatusCode = page.StatusCode;
@@ -561,7 +580,7 @@ public class SeoService
         public string Description { get; init; } = "חגיגה בסטייל - מוצרים חד פעמיים, תשמישי קדושה ומארזים לאירועים";
         public string CanonicalPath { get; init; } = "/";
         public string? ImageUrl { get; init; }
-        public bool NoIndex { get; init; }
+        public bool NoIndex { get; set; }
         public int StatusCode { get; init; } = StatusCodes.Status200OK;
         public string? JsonLd { get; init; }
         public string Heading { get; init; } = "חגיגה בסטייל";

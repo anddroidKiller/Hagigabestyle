@@ -8,7 +8,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import { productsApi, ProductDto } from '../services/api';
+import { productsApi, ProductDto, isApiNotFound } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import { useCartStore } from '../store/cartStore';
 import Seo from '../components/Seo';
@@ -22,6 +22,7 @@ export default function ProductPage() {
   const { getName, getDescription, getCategoryName } = useLocalized();
   const [product, setProduct] = useState<ProductDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [activeImage, setActiveImage] = useState<string | null>(null);
   const addItem = useCartStore((s) => s.addItem);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
@@ -33,10 +34,16 @@ export default function ProductPage() {
 
   useEffect(() => {
     if (!id) return;
+    setLoading(true);
+    setNotFound(false);
     productsApi.getById(parseInt(id))
       .then((p) => {
         setProduct(p);
         setActiveImage(p.imageUrl || p.images?.[0] || null);
+      })
+      .catch((err) => {
+        setProduct(null);
+        setNotFound(isApiNotFound(err));
       })
       .finally(() => setLoading(false));
   }, [id]);
@@ -66,7 +73,7 @@ export default function ProductPage() {
           title={t('seo.productTitle', { name: t('common.noResults'), category: t('common.products') })}
           description={t('common.noResults')}
           path={id ? `/product/${id}` : '/'}
-          noIndex
+          noIndex={notFound}
         />
         <Typography>{t('common.noResults')}</Typography>
       </Container>

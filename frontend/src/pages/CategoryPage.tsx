@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Container, Typography, Grid, CircularProgress, Box, Breadcrumbs,
 } from '@mui/material';
-import { categoriesApi, productsApi, CategoryDto, ProductDto } from '../services/api';
+import { categoriesApi, productsApi, CategoryDto, ProductDto, isApiNotFound } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import ProductCard from '../components/ProductCard';
 import Seo from '../components/Seo';
@@ -17,16 +17,27 @@ export default function CategoryPage() {
   const [category, setCategory] = useState<CategoryDto | null>(null);
   const [products, setProducts] = useState<ProductDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     const catId = parseInt(id);
-    Promise.all([categoriesApi.getById(catId), productsApi.getAll(catId)])
-      .then(([cat, prods]) => {
-        setCategory(cat);
-        setProducts(prods);
-      })
-      .finally(() => setLoading(false));
+    setLoading(true);
+    setNotFound(false);
+    Promise.all([
+      categoriesApi.getById(catId)
+        .then((cat) => {
+          setCategory(cat);
+          setNotFound(false);
+        })
+        .catch((err) => {
+          setCategory(null);
+          setNotFound(isApiNotFound(err));
+        }),
+      productsApi.getAll(catId)
+        .then(setProducts)
+        .catch(() => setProducts([])),
+    ]).finally(() => setLoading(false));
   }, [id]);
 
   if (loading) {
@@ -46,7 +57,7 @@ export default function CategoryPage() {
         description={category ? t('seo.categoryDescription', { name: categoryName }) : t('seo.categoriesDescription')}
         path={id ? `/category/${id}` : '/categories'}
         image={category?.imageUrl}
-        noIndex={!category}
+        noIndex={notFound}
         jsonLd={category ? breadcrumbJsonLd([
           { name: t('common.home'), path: '/' },
           { name: t('common.categories'), path: '/categories' },

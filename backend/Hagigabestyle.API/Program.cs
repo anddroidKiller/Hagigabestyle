@@ -199,6 +199,21 @@ app.UseSerilogRequestLogging(options =>
     options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
 });
 
+// Internal design preview pages must not be publicly crawlable.
+app.Use(async (context, next) =>
+{
+    if (SeoService.IsPreviewHtmlPath(context.Request.Path.Value))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        context.Response.ContentType = "text/plain; charset=utf-8";
+        await context.Response.WriteAsync("Not found");
+        return;
+    }
+
+    await next();
+});
+
 // Static files must come before auth/routing.
 // Do not use default files: "/" must go through the SEO fallback so crawlers
 // receive a unique title, description, canonical URL and structured data.

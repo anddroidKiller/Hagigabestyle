@@ -9,7 +9,7 @@ import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
-import { packagesApi, PackageDto } from '../services/api';
+import { packagesApi, PackageDto, isApiNotFound } from '../services/api';
 import { useLocalized } from '../hooks/useLocalized';
 import { useCartStore } from '../store/cartStore';
 import Seo from '../components/Seo';
@@ -21,6 +21,7 @@ export default function PackageDetailPage() {
   const { getName, getDescription, getProductName } = useLocalized();
   const [pkg, setPkg] = useState<PackageDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const cartItem = useCartStore((s) =>
@@ -31,8 +32,14 @@ export default function PackageDetailPage() {
 
   useEffect(() => {
     if (!id) return;
+    setLoading(true);
+    setNotFound(false);
     packagesApi.getById(parseInt(id))
       .then(setPkg)
+      .catch((err) => {
+        setPkg(null);
+        setNotFound(isApiNotFound(err));
+      })
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -51,7 +58,7 @@ export default function PackageDetailPage() {
           title={t('seo.packageTitle', { name: t('common.noResults') })}
           description={t('common.noResults')}
           path={id ? `/package/${id}` : '/packages'}
-          noIndex
+          noIndex={notFound}
         />
         <Typography>{t('common.noResults')}</Typography>
       </Container>

@@ -7,6 +7,10 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+export function isApiNotFound(error: unknown): boolean {
+  return axios.isAxiosError(error) && error.response?.status === 404;
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('adminToken');
   if (token) {
