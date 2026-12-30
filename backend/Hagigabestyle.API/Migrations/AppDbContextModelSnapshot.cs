@@ -896,6 +896,9 @@ namespace Hagigabestyle.API.Migrations
                     b.Property<decimal>("DeliveryFee")
                         .HasColumnType("numeric");
 
+                    b.Property<decimal>("FreeShippingMinAmount")
+                        .HasColumnType("numeric");
+
                     b.Property<bool>("IsMaintenanceMode")
                         .HasColumnType("boolean");
 

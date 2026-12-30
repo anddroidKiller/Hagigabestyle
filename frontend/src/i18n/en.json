@@ -104,6 +104,7 @@
     "subtotal": "Subtotal",
     "discount": "Discount",
     "shippingFee": "Delivery fee",
+    "freeShipping": "Free shipping",
     "minDeliveryHint": "Minimum order for delivery: ₪{{amount}}",
     "minPickupHint": "Minimum order for pickup: ₪{{amount}}",
     "belowMinDelivery": "Minimum order amount for delivery: ₪{{amount}}",
@@ -388,6 +389,9 @@
     "minDeliveryOrderAmountHelp": "Excludes delivery fee. Checked on merchandise total after coupon.",
     "deliveryFee": "Delivery fee (₪)",
     "deliveryFeeHelp": "Added automatically to delivery orders.",
+    "freeShippingMinAmount": "Free shipping above (₪)",
+    "freeShippingMinAmountHelp": "When the order total reaches this amount, the delivery fee drops to 0. The minimum is 99.",
+    "freeShippingMinAmountInvalid": "Free shipping above must be at least 99.",
     "minPickupOrderAmount": "Minimum order for pickup (₪)",
     "minPickupOrderAmountHelp": "Checked on merchandise total after coupon.",
     "checkoutSettingsSaved": "Checkout settings saved"

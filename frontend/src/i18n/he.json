@@ -104,6 +104,7 @@
     "subtotal": "סכום ביניים",
     "discount": "הנחה",
     "shippingFee": "דמי משלוח",
+    "freeShipping": "משלוח חינם",
     "minDeliveryHint": "מינימום להזמנה במשלוח: ₪{{amount}}",
     "minPickupHint": "מינימום להזמנה באיסוף עצמי: ₪{{amount}}",
     "belowMinDelivery": "סכום מינימלי להזמנה במשלוח: ₪{{amount}}",
@@ -388,6 +389,9 @@
     "minDeliveryOrderAmountHelp": "לא כולל דמי משלוח. נבדק על הסכום אחרי הנחת קופון.",
     "deliveryFee": "מחיר משלוח (₪)",
     "deliveryFeeHelp": "מתווסף אוטומטית לסכום ההזמנה במשלוח עד הבית.",
+    "freeShippingMinAmount": "משלוח חינם מעל (₪)",
+    "freeShippingMinAmountHelp": "כשסכום ההזמנה מגיע לערך הזה, מחיר המשלוח יורד ל־0. המינימום הוא 99.",
+    "freeShippingMinAmountInvalid": "משלוח חינם מעל חייב להיות לפחות 99.",
     "minPickupOrderAmount": "מינימום מחיר להזמנה באיסוף עצמי (₪)",
     "minPickupOrderAmountHelp": "נבדק על הסכום אחרי הנחת קופון.",
     "checkoutSettingsSaved": "הגדרות התשלום נשמרו"

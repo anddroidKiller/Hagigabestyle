@@ -176,7 +176,7 @@ export default function OrderConfirmationPage() {
             </Box>
           ))}
 
-          {(order.promotionDiscountAmount > 0 || order.discountAmount > 0 || order.shippingFee > 0) && (
+          {(order.promotionDiscountAmount > 0 || order.discountAmount > 0 || order.shippingMethod === 'Delivery') && (
             <>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
                 <Typography variant="body2" color="text.secondary">
@@ -205,12 +205,14 @@ export default function OrderConfirmationPage() {
                   </Typography>
                 </Box>
               )}
-              {order.shippingFee > 0 && (
+              {order.shippingMethod === 'Delivery' && (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
                   <Typography variant="body2" color="text.secondary">
                     {t('checkout.shippingFee')}
                   </Typography>
-                  <Typography variant="body2">₪{order.shippingFee.toFixed(2)}</Typography>
+                  <Typography variant="body2">
+                    {order.shippingFee > 0 ? `₪${order.shippingFee.toFixed(2)}` : t('checkout.freeShipping')}
+                  </Typography>
                 </Box>
               )}
             </>

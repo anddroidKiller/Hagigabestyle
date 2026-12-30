@@ -108,7 +108,6 @@ public class OrderService
 
         var settings = await _db.SiteSettings.FirstOrDefaultAsync(s => s.Id == 1);
         var minDelivery = settings?.MinDeliveryOrderAmount ?? 0;
-        var deliveryFee = settings?.DeliveryFee ?? 0;
         var minPickup = settings?.MinPickupOrderAmount ?? 0;
 
         decimal shippingFee = 0;
@@ -116,7 +115,7 @@ public class OrderService
         {
             if (minDelivery > 0 && merchandiseTotal < minDelivery)
                 throw new ArgumentException($"סכום מינימלי להזמנה במשלוח: ₪{minDelivery:F2}");
-            shippingFee = deliveryFee;
+            shippingFee = ResolveDeliveryFee(settings, merchandiseTotal);
         }
         else if (minPickup > 0 && merchandiseTotal < minPickup)
         {
@@ -274,8 +273,6 @@ public class OrderService
         await ReserveStockAsync(requiredStock);
 
         var settings = await _db.SiteSettings.FirstOrDefaultAsync(s => s.Id == 1);
-        var deliveryFee = settings?.DeliveryFee ?? 0;
-        var shippingFee = dto.ShippingMethod == ShippingMethod.Delivery ? deliveryFee : 0m;
         var promotionDiscount = await _promotionDeals.CalculateDiscountAsync(
             newItems.Where(i => i.ProductId.HasValue).Select(i => (i.ProductId!.Value, i.Quantity)));
 
@@ -291,6 +288,9 @@ public class OrderService
 
         var merchandiseTotal = totalAmount - promotionDiscount - couponDiscount;
         if (merchandiseTotal < 0) merchandiseTotal = 0;
+        var shippingFee = dto.ShippingMethod == ShippingMethod.Delivery
+            ? ResolveDeliveryFee(settings, merchandiseTotal)
+            : 0m;
 
         _db.OrderItems.RemoveRange(order.OrderItems);
         order.OrderItems = newItems;
@@ -611,6 +611,16 @@ public class OrderService
             (o.Status != OrderStatus.Cancelled
              || o.TranzilaTransactionId != null
              || _db.OrderStatusHistories.Any(h => h.OrderId == o.Id && h.NewStatus == OrderStatus.Paid)));
+
+    private static decimal ResolveDeliveryFee(SiteSettings? settings, decimal merchandiseTotal)
+    {
+        var freeShippingMin = settings?.FreeShippingMinAmount ?? SiteSettingsService.MinFreeShippingAmount;
+        if (freeShippingMin < SiteSettingsService.MinFreeShippingAmount)
+            freeShippingMin = SiteSettingsService.MinFreeShippingAmount;
+        if (merchandiseTotal >= freeShippingMin)
+            return 0m;
+        return settings?.DeliveryFee ?? 0m;
+    }
 
     private static void ValidateCustomer(CreateOrderDto dto)
     {

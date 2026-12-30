@@ -7,6 +7,8 @@ import SaveIcon from '@mui/icons-material/Save';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import { adminApi, SiteSettingsDto } from '../../services/api';
 
+const MIN_FREE_SHIPPING_AMOUNT = 99;
+
 export default function AdminCheckoutSettingsPage() {
   const { t } = useTranslation();
   const [form, setForm] = useState<SiteSettingsDto | null>(null);
@@ -23,11 +25,16 @@ export default function AdminCheckoutSettingsPage() {
 
   const handleSave = async () => {
     if (!form) return;
+    if (form.freeShippingMinAmount < MIN_FREE_SHIPPING_AMOUNT) {
+      setSnack({ open: true, msg: t('admin.freeShippingMinAmountInvalid'), severity: 'error' });
+      return;
+    }
     setSaving(true);
     try {
       const updated = await adminApi.updateCheckoutSettings({
         minDeliveryOrderAmount: form.minDeliveryOrderAmount,
         deliveryFee: form.deliveryFee,
+        freeShippingMinAmount: form.freeShippingMinAmount,
         minPickupOrderAmount: form.minPickupOrderAmount,
       });
       setForm(updated);
@@ -40,20 +47,21 @@ export default function AdminCheckoutSettingsPage() {
   };
 
   const numField = (
-    key: 'minDeliveryOrderAmount' | 'deliveryFee' | 'minPickupOrderAmount',
+    key: 'minDeliveryOrderAmount' | 'deliveryFee' | 'freeShippingMinAmount' | 'minPickupOrderAmount',
     label: string,
     helper?: string,
+    min = 0,
   ) => (
     <TextField
       label={label}
       type="number"
       fullWidth
-      slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+      slotProps={{ htmlInput: { min, step: 0.01 } }}
       helperText={helper}
       value={form![key]}
       onChange={(e) => {
         const v = parseFloat(e.target.value);
-        setForm({ ...form!, [key]: Number.isFinite(v) ? v : 0 });
+        setForm({ ...form!, [key]: Number.isFinite(v) ? v : min });
       }}
     />
   );
@@ -83,6 +91,12 @@ export default function AdminCheckoutSettingsPage() {
             t('admin.minDeliveryOrderAmountHelp'),
           )}
           {numField('deliveryFee', t('admin.deliveryFee'), t('admin.deliveryFeeHelp'))}
+          {numField(
+            'freeShippingMinAmount',
+            t('admin.freeShippingMinAmount'),
+            t('admin.freeShippingMinAmountHelp'),
+            MIN_FREE_SHIPPING_AMOUNT,
+          )}
           {numField(
             'minPickupOrderAmount',
             t('admin.minPickupOrderAmount'),

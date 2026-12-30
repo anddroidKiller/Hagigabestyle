@@ -184,6 +184,7 @@ export interface SiteSettingsDto {
   isMaintenanceMode: boolean;
   minDeliveryOrderAmount: number;
   deliveryFee: number;
+  freeShippingMinAmount: number;
   minPickupOrderAmount: number;
   updatedAt: string;
 }
@@ -191,6 +192,7 @@ export interface SiteSettingsDto {
 export interface UpdateCheckoutSettingsDto {
   minDeliveryOrderAmount: number;
   deliveryFee: number;
+  freeShippingMinAmount: number;
   minPickupOrderAmount: number;
 }
 

@@ -44,7 +44,7 @@ export default function CheckoutPage() {
   const [couponMessage, setCouponMessage] = useState<{ text: string; severity: 'success' | 'error' } | null>(null);
   const [checkoutSettings, setCheckoutSettings] = useState<Pick<
     SiteSettingsDto,
-    'minDeliveryOrderAmount' | 'deliveryFee' | 'minPickupOrderAmount'
+    'minDeliveryOrderAmount' | 'deliveryFee' | 'freeShippingMinAmount' | 'minPickupOrderAmount'
   > | null>(null);
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>();
@@ -55,6 +55,7 @@ export default function CheckoutPage() {
     siteSettingsApi.getStatus().then((s) => setCheckoutSettings({
       minDeliveryOrderAmount: s.minDeliveryOrderAmount,
       deliveryFee: s.deliveryFee,
+      freeShippingMinAmount: s.freeShippingMinAmount,
       minPickupOrderAmount: s.minPickupOrderAmount,
     }));
   }, []);
@@ -65,7 +66,11 @@ export default function CheckoutPage() {
 
   const isPickup = shippingMethod === 'Pickup';
   const merchandiseTotal = couponResult?.valid ? couponResult.totalAfterDiscount : subtotal;
-  const shippingFee = !isPickup && checkoutSettings ? checkoutSettings.deliveryFee : 0;
+  const freeShippingMin = Math.max(checkoutSettings?.freeShippingMinAmount ?? 99, 99);
+  const shippingFee = !isPickup && checkoutSettings
+    ? (merchandiseTotal >= freeShippingMin ? 0 : checkoutSettings.deliveryFee)
+    : 0;
+  const showShippingLine = !isPickup && checkoutSettings != null;
   const displayTotal = merchandiseTotal + shippingFee;
   const minRequired = isPickup
     ? (checkoutSettings?.minPickupOrderAmount ?? 0)
@@ -399,7 +404,7 @@ export default function CheckoutPage() {
                 </Typography>
               </Box>
             )}
-            {(couponResult?.valid || shippingFee > 0 || promotionDiscount > 0) && (
+            {(couponResult?.valid || showShippingLine || promotionDiscount > 0) && (
               <>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                   <Typography variant="body2" color="text.secondary">
@@ -417,12 +422,14 @@ export default function CheckoutPage() {
                     </Typography>
                   </Box>
                 )}
-                {shippingFee > 0 && (
+                {showShippingLine && (
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2" color="text.secondary">
                       {t('checkout.shippingFee')}
                     </Typography>
-                    <Typography variant="body2">₪{shippingFee.toFixed(2)}</Typography>
+                    <Typography variant="body2">
+                      {shippingFee > 0 ? `₪${shippingFee.toFixed(2)}` : t('checkout.freeShipping')}
+                    </Typography>
                   </Box>
                 )}
               </>
