@@ -10,6 +10,7 @@ import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import TranslateIcon from '@mui/icons-material/Translate';
 import CloseIcon from '@mui/icons-material/Close';
 import BuildCircleIcon from '@mui/icons-material/BuildCircle';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import { useCartStore } from '../store/cartStore';
 import { useCartPricing } from '../hooks/useCartPricing';
 import { useAuthStore } from '../store/authStore';
@@ -82,6 +83,29 @@ export default function Layout() {
           </Button>
         </Box>
       )}
+
+      <Box
+        sx={{
+          bgcolor: '#f3ead8',
+          color: '#2c2c2c',
+          borderBottom: '1px solid #c59c5c',
+          minHeight: 34,
+          px: 1.5,
+          py: 0.6,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 0.75,
+        }}
+      >
+        <LocalShippingIcon sx={{ fontSize: 18, color: 'primary.main' }} />
+        <Typography
+          variant="body2"
+          sx={{ fontWeight: 700, fontSize: { xs: 12.5, sm: 13.5 }, textAlign: 'center' }}
+        >
+          {t('common.freeShippingBanner')}
+        </Typography>
+      </Box>
 
       <AppBar position="sticky" elevation={0}>
         <Container maxWidth="lg">
@@ -239,6 +263,20 @@ export default function Layout() {
               <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.7 }}>
                 {t('home.footerBlurb')}
               </Typography>
+              <Box sx={{ mt: 2 }}>
+                <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>
+                  {t('home.footerShippingTitle')}
+                </Typography>
+                <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.7 }}>
+                  {t('home.footerShippingNationwide')}
+                </Typography>
+                <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.7 }}>
+                  {t('home.footerShippingFree')}
+                </Typography>
+                <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.7 }}>
+                  {t('home.footerShippingNahariya')}
+                </Typography>
+              </Box>
             </Box>
             <Box>
               <Typography sx={{ fontWeight: 700, mb: 1 }}>{t('about.detailsTitle')}</Typography>
