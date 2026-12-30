@@ -20,6 +20,7 @@ import { promotionPopupApi, PromotionPopupDto } from '../services/api';
 import { resolveImageSrc } from '../utils/imageUrl';
 
 const DISMISS_KEY = 'promo_popup_dismissed_at';
+const SHOW_DELAY_MS = 30_000;
 
 function getLocalized(popup: PromotionPopupDto, isHebrew: boolean) {
   const title = isHebrew ? popup.titleHe || popup.titleEn : popup.titleEn || popup.titleHe;
@@ -41,17 +42,23 @@ export default function PromotionPopup() {
 
   useEffect(() => {
     let cancelled = false;
+    let timer: number | undefined;
+    const loadedAt = Date.now();
+
     promotionPopupApi.get().then((data) => {
       if (cancelled || !data.isEnabled) return;
       const dismissedAt = localStorage.getItem(DISMISS_KEY);
       if (dismissedAt === data.updatedAt) return;
       setPopup(data);
-      window.setTimeout(() => {
+      const remaining = Math.max(0, SHOW_DELAY_MS - (Date.now() - loadedAt));
+      timer = window.setTimeout(() => {
         if (!cancelled) setOpen(true);
-      }, 600);
+      }, remaining);
     }).catch(() => {});
+
     return () => {
       cancelled = true;
+      if (timer) window.clearTimeout(timer);
     };
   }, []);
 
