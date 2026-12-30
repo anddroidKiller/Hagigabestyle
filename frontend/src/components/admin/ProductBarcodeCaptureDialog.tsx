@@ -14,9 +14,26 @@ import {
   useTheme,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { BarcodeDetector } from "barcode-detector/ponyfill";
+import { BarcodeDetector, prepareZXingModule } from "barcode-detector/ponyfill";
 
 const SUPPORTED_FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"];
+const ZXING_WASM_URL = "/zxing_reader.wasm";
+
+let zxingReady: Promise<void> | null = null;
+
+function ensureZXingReady() {
+  if (!zxingReady) {
+    zxingReady = Promise.resolve(
+      prepareZXingModule({
+        overrides: {
+          locateFile: (path, prefix) => (path.endsWith(".wasm") ? ZXING_WASM_URL : `${prefix}${path}`),
+        },
+        fireImmediately: true,
+      })
+    ).then(() => undefined);
+  }
+  return zxingReady;
+}
 
 // In continuous mode, the same code is ignored until it has been out of view for this long.
 const REPEAT_SCAN_COOLDOWN_MS = 1500;
@@ -111,6 +128,7 @@ export default function ProductBarcodeCaptureDialog({
       streamRef.current = stream;
       videoRef.current.srcObject = stream;
       await videoRef.current.play();
+      await ensureZXingReady();
       setScanning(true);
 
       const detector = new BarcodeDetector({ formats: SUPPORTED_FORMATS });
@@ -164,9 +182,10 @@ export default function ProductBarcodeCaptureDialog({
     doneRef.current = false;
     lastScanRef.current = null;
 
-    const detector = new BarcodeDetector({ formats: SUPPORTED_FORMATS });
     const url = URL.createObjectURL(file);
     try {
+      await ensureZXingReady();
+      const detector = new BarcodeDetector({ formats: SUPPORTED_FORMATS });
       const img = new Image();
       img.src = url;
       await new Promise<void>((resolve, reject) => {

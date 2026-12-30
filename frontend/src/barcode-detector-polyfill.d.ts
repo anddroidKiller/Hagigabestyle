@@ -7,5 +7,10 @@ declare module "barcode-detector/ponyfill" {
     static getSupportedFormats(): Promise<string[]>;
   }
   export function setZXingModuleOverrides(overrides: Record<string, unknown>): void;
-  export function prepareZXingModule(): Promise<void>;
+  export function prepareZXingModule(options?: {
+    overrides?: {
+      locateFile?: (path: string, prefix: string) => string;
+    };
+    fireImmediately?: boolean;
+  }): Promise<unknown> | void;
 }
